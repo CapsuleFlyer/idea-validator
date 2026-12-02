@@ -1,0 +1,62 @@
+# The single source of configuration for the api AND the indexer (handout 4.1, 4.4).
+# EMBED_MODEL lives here once: the indexer pins the index to it, the api checks the index
+# against it. Changing a value here does not restart pods by itself:
+#   kubectl rollout restart deployment/api -n rahbar
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rahbar-config
+  namespace: rahbar
+data:
+  # --- which implementations to load -------------------------------------------------
+  RETRIEVER: "chroma"              # stub | chroma
+  LLM_PROVIDER: "hosted"           # stub | ollama-host | ollama-incluster | hosted (Groq, see ADR 0004)
+  READY_CHECKS: "on"               # /readyz really checks Chroma, Redis and the pin
+
+  # --- the embedding pin (section 4.4): shared by api and indexer ---------------------
+  EMBED_MODEL: "nomic-embed-text"
+
+  # --- generation ---------------------------------------------------------------------
+  # Generation: Groq free tier (OpenAI-compatible). The KEY is in the Secret, never here.
+  LLM_MODEL: "openai/gpt-oss-20b"
+  HOSTED_BASE_URL: "https://api.groq.com/openai/v1"
+  # Embeddings: Groq has no embedding model, so the pinned EMBED_MODEL is served by a small
+  # Ollama (nomic-embed-text) on the host. Used by the api (queries) and the indexer (chunks).
+  OLLAMA_URL: "http://192.168.49.10:11434"
+  # Facts and JSON want 0 to 0.3. 0.2 keeps the wording stable without being brittle.
+  # Temperature 0 does not fix hallucination: absent knowledge stays absent.
+  TEMPERATURE: "0.2"
+  # One generation may take at most this long INCLUDING retries. Kept under the Ingress's 60 s
+  # proxy timeout, so a rate-limited call fails into the safe fallback instead of a 504.
+  LLM_TIMEOUT_SECONDS: "45"
+  # Groq free tier is rate limited (429). Retry this many times, waiting Retry-After (or 1, 2, 4 s),
+  # but never longer than LLM_RETRY_MAX_WAIT_SECONDS for one wait.
+  LLM_MAX_RETRIES: "2"
+  LLM_RETRY_MAX_WAIT_SECONDS: "20"
+
+  # --- retrieval ----------------------------------------------------------------------
+  CHROMA_HOST: "chroma"
+  CHROMA_PORT: "8000"
+  CHROMA_COLLECTION: "rahbar"
+  TOP_K: "5"
+  # Cosine similarity below this counts as "nothing relevant": the api abstains.
+  # 0.50 is a starting point; tune it with the golden set (handout 3.3).
+  RELEVANCE_FLOOR: "0.50"
+
+  # --- semantic cache -----------------------------------------------------------------
+  CACHE_ENABLED: "true"
+  CACHE_THRESHOLD: "0.92"
+  CACHE_TTL_SECONDS: "86400"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+
+  # --- indexer ------------------------------------------------------------------------
+  CHUNK_SIZE: "400"
+  CHUNK_OVERLAP: "50"
+  CHUNK_STRATEGY: "structure"      # structure | fixed (fixed is for the failure analysis)
+  # Verification (RAGOps A1): a document failing any of these is quarantined, not indexed.
+  NEAR_DUP_THRESHOLD: "0.95"       # cosine of document vectors at or above this = near-duplicate
+  MIN_CHARS_PER_PAGE: "40"         # below this a document counts as empty
+  MIN_WORDLIKE_RATIO: "0.55"       # below this share of word-like tokens the text is garbled
+
+  LOG_LEVEL: "INFO"

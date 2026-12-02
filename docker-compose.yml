@@ -1,103 +1,116 @@
-# Local development only. The deployment target is Kubernetes (k8s/).
-# Only the gateway is published to the host. Everything else stays on the internal network.
-# `internal: true` has no internet; only `tools` (M5) is also attached to `egress`, mirroring the NetworkPolicy.
-x-svc: &svc
-  restart: unless-stopped
-  networks: [internal]
-  env_file: [.env]
-
-x-health: &health
-  interval: 10s
-  timeout: 3s
-  retries: 5
-  start_period: 10s
-
+# Development only. The deployment target is Kubernetes (k8s/). Build context = repo root.
+name: idea-validator
 services:
   gateway:
-    <<: *svc
-    build: services/gateway
+    build: { context: ., dockerfile: services/gateway/Dockerfile }
     image: idea-validator/gateway:dev
-    environment: { ORCHESTRATOR_URL: "http://orchestrator:8000" }
-    ports: ["8000:8000"]
-    networks: [internal, edge]
-    depends_on: { orchestrator: { condition: service_healthy } }
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"] }
-
+    environment:
+      - ORCHESTRATOR_URL=http://orchestrator:8000
+      - JWT_SECRET=${JWT_SECRET:-dev-only-change-me}
+    depends_on: [orchestrator]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
   orchestrator:
-    <<: *svc
-    build: services/orchestrator
+    build: { context: ., dockerfile: services/orchestrator/Dockerfile }
     image: idea-validator/orchestrator:dev
     environment:
-      KB_URL: "http://kb:8000"
-      SCORER_URL: "http://scorer:8000"
-      VERDICT_URL: "http://verdict:8000"
-      AGENTOPS_URL: "http://agentops:8000"
-      STUB_MODE: "true"
-    depends_on: [kb, scorer, verdict, agentops]
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"] }
-
-  tools:
-    <<: *svc
-    build: services/tools
-    image: idea-validator/tools:dev
-    networks: [internal, egress]   # the only service with a route to the internet
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"] }
-
+      - KB_URL=http://kb:8000
+      - AGENTS_URL=http://agents:8000
+      - VERDICT_URL=http://verdict:8000
+      - CRITIC_URL=http://critic:8000
+      - AGENTOPS_URL=http://agentops:8000
+      - ORCHESTRATOR_MODE=record
+    depends_on: [kb, agents, verdict, critic, agentops]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
   kb:
-    <<: *svc
-    build: services/kb
+    build: { context: ., dockerfile: services/kb/Dockerfile }
     image: idea-validator/kb:dev
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"] }
-
-  scorer:
-    <<: *svc
-    build: services/scorer
-    image: idea-validator/scorer:dev
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"] }
-
-  verdict:
-    <<: *svc
-    build: services/verdict
-    image: idea-validator/verdict:dev
-    environment: { VERDICT_CONFIG: "/config/verdict.json" }
-    volumes: ["./config/verdict.json:/config/verdict.json:ro"]
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"] }
-
-  agentops:
-    <<: *svc
-    build: services/agentops
-    image: idea-validator/agentops:dev
-    environment: { TRACE_DIR: "/data/traces" }
-    volumes: ["traces:/data/traces"]
-    healthcheck: { <<: *health, test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"] }
-
-  # Data stores are started now so later modules (M2, M6) can use them. Not used by the thin slice yet.
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    networks: [internal]
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-ideas}
-    volumes: ["pgdata:/var/lib/postgresql/data"]
-    healthcheck: { <<: *health, test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app}"] }
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    networks: [internal]
-    healthcheck: { <<: *health, test: ["CMD", "redis-cli", "ping"] }
-
-  qdrant:
-    image: qdrant/qdrant:v1.12.5
-    restart: unless-stopped
-    networks: [internal]
-    volumes: ["qdrant:/qdrant/storage"]
-
-networks:
-  internal: { internal: true }
-  egress: {}
-  edge: {}
-
-volumes: { traces: {}, pgdata: {}, qdrant: {} }
+      - DATA_DIR=/data
+      - SEED_FILE=/app/data/seed_cards.jsonl
+    volumes:
+      - kbdata:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  agents:
+    build: { context: ., dockerfile: services/agents/Dockerfile }
+    image: idea-validator/agents:dev
+    environment:
+      - SCORER_URL=http://scorer:8000
+      - KB_URL=http://kb:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  scorer:
+    build: { context: ., dockerfile: services/scorer/Dockerfile }
+    image: idea-validator/scorer:dev
+    environment:
+      - SCORER_PROVIDER=${SCORER_PROVIDER:-stub}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  verdict:
+    build: { context: ., dockerfile: services/verdict/Dockerfile }
+    image: idea-validator/verdict:dev
+    environment:
+      - VERDICT_CONFIG_PATH=/config/verdict.json
+    volumes:
+      - ./config/verdict.json:/config/verdict.json:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  critic:
+    build: { context: ., dockerfile: services/critic/Dockerfile }
+    image: idea-validator/critic:dev
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  toolgate:
+    build: { context: ., dockerfile: services/toolgate/Dockerfile }
+    image: idea-validator/toolgate:dev
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  agentops:
+    build: { context: ., dockerfile: services/agentops/Dockerfile }
+    image: idea-validator/agentops:dev
+    environment:
+      - TRACE_DIR=/traces
+    volumes:
+      - traces:/traces
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  ui:
+    build: { context: ., dockerfile: services/ui/Dockerfile }
+    image: idea-validator/ui:dev
+    ports: ["8080:8080"]
+    depends_on: [gateway]
+  # Planned for M2/M6 (not used by the code yet; port from reference/civicpulse-backend and reference/rahbar):
+  # postgres: { image: postgres:16-alpine, ... }   redis: { image: redis:7-alpine }   chroma: { image: chromadb/chroma:1.0.12 }
+volumes:
+  kbdata: {}
+  traces: {}

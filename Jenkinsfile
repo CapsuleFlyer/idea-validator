@@ -1,57 +1,27 @@
-// Delivery pipeline: runs after merge to main (SCM polling) and nightly (timer).
-// A failure stops the pipeline, nothing is deployed. Rollback: kubectl rollout undo deploy/<name> -n idea-validator
-// The kubeconfig is a Jenkins credential (id: kubeconfig-test), never in the repository.
+// Delivery pipeline (after merge to main, and nightly). GitHub Actions protects main; Jenkins ships it.
+// A failure stops the pipeline and nothing is deployed. Rollback: kubectl rollout undo.
+// Jenkins runs in a container with Docker and a kubeconfig stored as a Jenkins credential (never in git).
+// A GitHub webhook cannot reach Jenkins on a laptop: use SCM polling (below) or a tunnel such as ngrok.
 pipeline {
   agent any
-  triggers {
-    pollSCM('H/2 * * * *')   // a GitHub webhook cannot reach Jenkins on a laptop
-    cron('H 2 * * *')        // nightly: also runs the full evaluation
-  }
+  triggers { pollSCM('H/2 * * * *'); cron('H 2 * * *') }
   environment {
-    REGISTRY = "${env.REGISTRY ?: 'localhost:5000'}"
-    NS = 'idea-validator'
-    SERVICES = 'gateway orchestrator tools kb scorer verdict agentops'
+    TAG = "${env.GIT_COMMIT.take(7)}"
+    REGISTRY = "localhost:5001"          // kind local registry; change for yours
+    NS = "idea-validator"
   }
   stages {
-    stage('Checkout') {
-      steps {
-        checkout scm
-        script { env.TAG = sh(returnStdout: true, script: 'git rev-parse --short=7 HEAD').trim() }
-      }
-    }
-    stage('Test') {
-      steps { sh 'cd services/verdict && python3 -m unittest && cd ../tools && python3 -m unittest' }
-    }
-    stage('Build and tag') {
-      steps { sh './scripts/build_images.sh "$REGISTRY" "$TAG"' }
-    }
-    stage('Push') {
-      steps { sh './scripts/push_images.sh "$REGISTRY" "$TAG"' }
-    }
-    stage('Deploy to test cluster') {
-      steps {
-        withCredentials([file(credentialsId: 'kubeconfig-test', variable: 'KUBECONFIG')]) {
-          sh './scripts/deploy.sh "$REGISTRY" "$TAG"'
-        }
-      }
-    }
-    stage('Smoke test') {
-      steps {
-        withCredentials([file(credentialsId: 'kubeconfig-test', variable: 'KUBECONFIG')]) {
-          sh './scripts/smoke_test.sh'
-        }
-      }
-    }
-    stage('Nightly evaluation') {
+    stage('Build') { steps { sh 'REGISTRY=$REGISTRY TAG=$TAG ./scripts/build_images.sh' } }
+    stage('Push')  { steps { sh 'REGISTRY=$REGISTRY TAG=$TAG ./scripts/push_images.sh' } }
+    stage('Deploy') { steps { withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+      sh 'REGISTRY=$REGISTRY TAG=$TAG NS=$NS ./scripts/deploy.sh' } } }
+    stage('Smoke') { steps { withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+      sh 'NS=$NS ./scripts/smoke_test.sh' } } }
+    stage('Eval (nightly)') {
       when { triggeredBy 'TimerTrigger' }
-      steps {
-        withCredentials([file(credentialsId: 'kubeconfig-test', variable: 'KUBECONFIG')]) {
-          sh 'kubectl apply -f k8s/eval-job.yaml && ./scripts/check_eval.sh'
-        }
-      }
+      steps { withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+        sh 'NS=$NS ./scripts/run_eval_job.sh' } }
     }
   }
-  post {
-    failure { echo 'Pipeline failed: nothing promoted. Roll back with kubectl rollout undo if a bad release got out.' }
-  }
+  post { failure { echo 'Pipeline failed, nothing promoted. Roll back with: kubectl rollout undo deploy/<name> -n idea-validator' } }
 }

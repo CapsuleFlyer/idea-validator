@@ -1,5 +1,6 @@
-# Labelled sets and results
-- `labelled.jsonl`: ideas with profiles and a human verdict each (clear GO, clear NO-GO, borderline, thin evidence). Note who labelled what. Used only for tuning and measuring, NEVER for training the scorer.
-- `retrieval/`: 20+ hand-written queries with the cards that should come back (retrieval quality gate in CI).
-- `baseline.json`: the stored baseline the nightly run compares against.
-- `results/` is git-ignored.
+# Labelled set
+
+`labelled_ideas.jsonl` has 3 PLACEHOLDER rows so the harness runs. The assignment needs your own set
+(Guide section 10): ideas with profiles and a human verdict each, including clear GOs, clear NO-GOs,
+borderline and thin-evidence cases, labelled independently by both members, with `labelled_by` filled in.
+Never use these ideas to train the scoring model.

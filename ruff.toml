@@ -1,0 +1,8 @@
+line-length = 140
+extend-exclude = ["reference"]
+[lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501", "E701", "E702", "E731", "B008", "B904", "B905", "B023", "E402", "E741"]
+[lint.per-file-ignores]
+"**/tests/*" = ["E401", "B017", "F811", "F401", "I001", "B018"]
+"jobs/tests/*" = ["E401", "I001"]

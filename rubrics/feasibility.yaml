@@ -1,8 +1,16 @@
-# TODO: write anchors 0-5 and at least one worked example per level. Copy the shape of demand_pain.yaml.
 dimension: feasibility
-version: 0
-scale: 0-5
-anchors: {}
-features: []
+version: 1
+scale: 0-5            # 5 = fits this student's hours, skills and compute with margin
+anchors:
+  5: "Estimated effort is under 60% of the student's hours and every needed skill is already known."
+  4: "Effort is 60-80% of the hours; at most one skill is new."
+  3: "Effort is 80-95% of the hours, or two skills are new."
+  2: "Effort is about all the hours (95-100%), or the compute needed is borderline."
+  1: "Effort exceeds the hours by a little, or a core skill is missing."
+  0: "Effort far exceeds the hours, or the compute class is not available."
+features: [effort_ratio, skill_overlap, compute_ok]
 output_schema: score, confidence, evidence_ids, reason
-examples: []
+examples:
+  - input: "PROFILE: 10 h/week x 12 weeks, solo, python. IDEA: CLI that summarises PDFs. EVIDENCE: similar tools built in 2 weekends."
+    expected: {score: 5, evidence_ids: ["<the build reports>"]}
+# TODO(team): one worked example for every level 0-5.

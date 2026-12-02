@@ -1,7 +1,7 @@
 .git
-.github
-docs
-k8s
-eval
 **/__pycache__
-.env*
+**/.pytest_cache
+**/tests
+docs
+reference
+eval/results

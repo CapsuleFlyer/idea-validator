@@ -1,22 +1,16 @@
 .env
-.env.*
-!.env.example
 __pycache__/
 *.pyc
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.venv/
-venv/
 node_modules/
-# data, models and traces never go to git (use a release asset or registry for weights)
+*.egg-info/
+build/
+# model weights and big artifacts go in a release asset or registry, never git
 *.gguf
 *.safetensors
-*.bin
-data/
-traces/
+jobs/finetune/out/
 eval/results/
-kubeconfig*
-*.kubeconfig
-k8s/secrets.yaml
-.DS_Store
+# real cluster secrets
+k8s/**/secret.yaml

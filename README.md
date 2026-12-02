@@ -1,70 +1,60 @@
-# Idea Generator with Go / No-Go
+# Idea Generator with Go / No-Go (CS4032 semester project)
 
-CS4032 Software Construction and Development, semester project. A multi-agent system that helps a student
-choose a project: **Discover** ideas that fit a profile, or **Validate** an idea and get GO / PIVOT / NO-GO /
-INSUFFICIENT EVIDENCE with the evidence behind it. Models produce evidence-backed scores; **only the Verdict Engine
-(plain code, M11) decides the verdict.**
+Multi-agent system that helps a student pick a project. **Discover** proposes ideas that fit a profile;
+**Validate** returns GO / PIVOT / NO-GO / INSUFFICIENT_EVIDENCE with evidence, what would change it, and how stable it is.
+**The verdict comes from plain code (`services/verdict`), never from a model.**
 
-Team: Shaheer Sohail (24I-3060), Abubakr Ahmed (24I-3016)
+This is the **initial commit**: a thin but *working* vertical slice of almost every module, with tests, so you can
+improve each part instead of starting from nothing. Read `docs/STATUS.md` first: it lists what is real, what is a stub, and what is TODO.
 
-## Run it
-
-```bash
-cp .env.example .env            # set POSTGRES_PASSWORD
-docker compose up -d --build
-BASE_URL=http://localhost:8000 ./scripts/smoke_test.sh
-```
-
-Kubernetes (kind + Calico so NetworkPolicy is enforced): see [docs/SETUP.md](docs/SETUP.md).
-
-Run the tests (no dependencies needed for these two):
+## Run the tests (no Docker, no network, no model)
 
 ```bash
-(cd services/verdict && python -m unittest)    # verdict engine, 35 tests
-(cd services/tools && python -m unittest)      # M5 URL policy
+make venv
+make test          # 134 tests, including the spec's worked example (70.5 -> 69.9 -> 73.5) and a full end-to-end Validate/Discover run
 ```
 
-## What exists today
+## Run it locally
 
-| Module | Service | Status |
-|---|---|---|
-| M11 Verdict Engine | `services/verdict` | **Done** (gates, weights, thresholds, floor, confidence, sensitivity, what-if, challenge) and unit-tested; the worked example from the description is a test |
-| M5 Tool Layer | `services/tools` | URL policy (https, allow-list, no IPs/credentials) done and tested. Connectors, rate limits, robots.txt, sanitiser: TODO |
-| M13 AgenticOps | `services/agentops` | Trace write/read (JSONL per run, also to stdout). Budgets, replay, eval harness, drift, dashboard: TODO |
-| M3 Orchestrator | `services/orchestrator` | Thin Validate slice (parallel scorers, verdict, tracing). Discover, budgets, retries, approvals: TODO |
-| M1 Gateway | `services/gateway` | `/validate`, `/runs/{id}`, health, metrics. Auth, profile, Discover, SSE, rate limits: TODO (501 for now) |
-| M10 Scoring Model | `services/scorer` | **Stub** (fixed score). Fine-tuned model: TODO |
-| M6 Knowledge Base | `services/kb` | **Stub** (empty). Hybrid search, ingestion, cards: TODO |
-| M2, M4, M6i, M7, M8, M9, M12 | not started | see [ROADMAP.md](ROADMAP.md) |
-| M14 Platform | `.github/`, `Jenkinsfile`, `k8s/`, `scripts/` | Written, **not yet run against a real cluster** |
+```bash
+cp .env.example .env
+make up            # docker compose; UI at http://localhost:8080
+```
+Register, save a profile, validate an idea (try the pre-filled one, then an idea in the `pottery` niche to see INSUFFICIENT_EVIDENCE).
+It starts with `SCORER_PROVIDER=stub` (deterministic, free). Set `hosted` + `LLM_API_KEY` (Groq) to use a real model.
 
-The orchestrator runs in `STUB_MODE` so the whole path (gateway to verdict) works before the data exists.
-Stub verdicts are marked `"stub_mode": true` and mean nothing.
+## Run it on Kubernetes (the deployment target)
+
+```bash
+make kind-up && kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml  # NetworkPolicy needs Calico
+make images   # then: for s in gateway orchestrator kb agents scorer verdict critic toolgate agentops scouts ui eval; do kind load docker-image idea-validator/$s:$(git rev-parse --short HEAD); done
+kubectl apply -f k8s/base/namespace.yaml && kubectl -n idea-validator create secret generic idv-secrets --from-literal=JWT_SECRET=$(openssl rand -hex 24) --from-literal=LLM_API_KEY=
+make deploy && make status
+```
+More in `docs/RUNBOOK.md`. **The Docker images and Kubernetes manifests have not been built or applied yet** (they were written and schema-validated with kubeconform, but this scaffold was produced without a Docker daemon or a cluster). Your first job is to build them and fix what breaks.
 
 ## Layout
 
-```
-services/   one folder + Dockerfile per module (gateway, orchestrator, tools, kb, scorer, verdict, agentops)
-config/     verdict.json: weights, thresholds, floor (mounted as a ConfigMap on k8s)
-schemas/    JSON Schemas for the shared records (profile, card, evidence, score, trace)
-rubrics/    one versioned file per dimension
-eval/       labelled sets, retrieval queries, baseline (never train on the labelled set)
-jobs/       ingestion, finetune, evaluation
-k8s/        manifests (kustomize), NetworkPolicy, kind config
-scripts/    build, push, deploy, smoke test
-docs/       setup, decision records, AI-usage log, contribution table
-tests/      repo-level tests (ConfigMap matches config file)
-```
+| Path | What |
+|---|---|
+| `libs/common` | shared schemas (Guide section 2), JSON logging, tracing, guardrails/sanitiser, LLM client, app kit |
+| `services/gateway` | M1 (+M2 in memory): auth, profile, runs, SSE passthrough, what-if |
+| `services/orchestrator` | M3: Validate + Discover workflows, budgets, tracing, record/replay |
+| `services/kb` | M6: hybrid search (BM25 + vector via Chroma/Ollama, RRF), filters, card ids, dedupe, snapshot |
+| `services/agents` | M7 analyst, M8 ideator/skeptic, M9 four scorers + computed features |
+| `services/scorer` + `rubrics/` | M10: rubric-driven scoring, stub / hosted / fine-tuned chain with retry + fallback + abstain |
+| `services/verdict` + `config/verdict.json` | M11: gates, weights, thresholds, sensitivity, what-if (the ConfigMap source) |
+| `services/critic` | M12: claim check, challenge, input rail, approval gate |
+| `services/toolgate` | M5: the only internet exit (allow-list, robots.txt, rate limit, cache, sanitiser) |
+| `services/scouts` | M4: Hacker News scout (cron + on demand) |
+| `services/agentops` | M13: trace store, run summaries, dashboard numbers, drift report, replay |
+| `services/ui` | M1 web page (one static page for now) |
+| `jobs/evaluation`, `jobs/finetune`, `eval/` | eval harness + confusion matrix; fine-tuning data builder; labelled set (placeholder) |
+| `k8s/` | kustomize base + dev overlay, NetworkPolicy (only toolgate reaches the internet), probes, limits, HPA, CronJob, eval Job |
+| `.github/workflows`, `Jenkinsfile`, `scripts/` | PR checks; delivery + nightly eval |
+| `reference/` | code copied from your RAHBAR and CivicPulse repos to port (see `reference/README.md`) |
+| `docs/` | STATUS, RUNBOOK, decision records, AI-usage log, contribution table |
 
-## Day-1 checklist (do these before writing more code)
-
-- [x] Names, roll numbers and GitHub usernames filled in (README, CODEOWNERS, contributions table)
-- [ ] Fill in "Modules owned" in `docs/contributions.md` once you split the work
-- [ ] Push this to a **new** repository with a clean history, add your partner, make sure markers can open it
-- [ ] Protect `main` (see docs/SETUP.md): PRs only, required checks, one review from the other member
-- [ ] Open one issue per task from [ROADMAP.md](ROADMAP.md) and work in small branches
-- [ ] Do the deliberate merge conflict early and keep the screenshot
-- [ ] Get `docker compose up` and `./scripts/smoke_test.sh` green on both laptops
-- [ ] Get the thin slice onto a local Kubernetes cluster this week
-
-Workflow rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Threats and how we handle them: [THREAT_MODEL.md](THREAT_MODEL.md).
+## Rules that are easy to break (from the spec)
+Protected `main`, PRs only, one review from the other member; conventional commits; one deliberate merge conflict (keep the screenshot);
+no secrets in git; never train on `eval/labelled_ideas.jsonl`; fetched text is data, never instructions.

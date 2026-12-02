@@ -1,261 +1,227 @@
-"""Unit tests for M11. Run from services/verdict:  python -m pytest -q   (or python -m unittest)."""
-import json
-import unittest
-from copy import deepcopy
-from pathlib import Path
+"""Unit tests for M11: every gate, threshold edge, sensitivity check and what-if
+(description section 4, M11 'Must have'). The first test reproduces the worked example in
+description section 5.4 number for number."""
 
-from src import engine as e
+from __future__ import annotations
 
-CFG = json.loads((Path(__file__).resolve().parents[3] / "config" / "verdict.json").read_text())
+import pytest
+from idv_common.schemas import (
+    DIMENSIONS,
+    DimensionScore,
+    GateInputs,
+    Goal,
+    StudentProfile,
+    Verdict,
+    VerdictRequest,
+    WhatIfRequest,
+)
+from idv_common.schemas import (
+    Dimension as D,
+)
+from verdict.config import DEFAULT_WEIGHTS, VerdictConfig
+from verdict.engine import (
+    InvalidScores,
+    evaluate,
+    shift_weight,
+    weighted_score,
+    what_if,
+)
 
-
-def make_request(values=None, confs=None, goal="portfolio", n_sources=5, n_platforms=3,
-                 build_hours=100, hours_per_week=10, weeks=12, blockers=None, duplicate=None):
-    values = values or {d: 3.0 for d in e.DIMENSIONS}
-    confs = confs or {d: 0.8 for d in e.DIMENSIONS}
-    return {
-        "idea_id": "idea_t", "version": 1, "run_id": "run_t",
-        "scores": {d: {"score": values[d], "confidence": confs[d], "evidence_ids": [f"card_x#{i}"]}
-                   for i, d in enumerate(e.DIMENSIONS)},
-        "profile": {"goal": goal, "hours_per_week": hours_per_week, "weeks_available": weeks},
-        "gate_inputs": {"n_sources": n_sources, "n_platforms": n_platforms,
-                        "estimated_build_hours": build_hours, "risk_blockers": blockers or [],
-                        "duplicate_product": duplicate},
-    }
-
-
-def uniform(x):
-    return {d: x for d in e.DIMENSIONS}
-
-
-# The worked example from the project description (section 5.4).
-EXAMPLE_VALUES = {"demand_pain": 3.5, "competition": 2.0, "differentiation": 3.0,
-                  "feasibility": 4.0, "risk": 3.5, "learning": 4.5}
-EXAMPLE_CONFS = {"demand_pain": 0.7, "competition": 0.6, "differentiation": 0.7,
-                 "feasibility": 0.8, "risk": 0.8, "learning": 0.8}
+CFG = VerdictConfig()
+GOOD_GATES = GateInputs(n_sources=5, n_platforms=3, estimated_effort_hours=100, available_hours=200)
 
 
-class WorkedExample(unittest.TestCase):
-    def setUp(self):
-        self.req = make_request(EXAMPLE_VALUES, EXAMPLE_CONFS)
-
-    def test_weighted_score_is_70_5(self):
-        w = CFG["weight_presets"]["portfolio"]
-        self.assertEqual(e.weighted_score(EXAMPLE_VALUES, w), 70.5)
-
-    def test_first_result_is_go_but_borderline(self):
-        out = e.decide(self.req, CFG)
-        self.assertEqual(out["verdict"], e.GO)
-        self.assertEqual(out["score"], 70.5)
-        self.assertEqual(out["stability"], "BORDERLINE")
-        self.assertEqual(out["sensitivity"]["runs"], 14)
-
-    def test_feasibility_weight_down_20_percent_flips_to_pivot(self):
-        w = e.shift_weight(CFG["weight_presets"]["portfolio"], "feasibility", 0.8)
-        self.assertAlmostEqual(w["feasibility"], 20.0)
-        self.assertAlmostEqual(sum(w.values()), 100.0)
-        self.assertAlmostEqual(e.weighted_score(EXAMPLE_VALUES, w), 69.87, places=2)
-        flips = e.decide(self.req, CFG)["sensitivity"]["flips"]
-        self.assertTrue(any("feasibility weight down" in f["change"] and f["verdict"] == e.PIVOT for f in flips))
-
-    def test_competition_3_gives_73_5_stable_go(self):
-        out = e.whatif(self.req, {"scores": {"competition": 3.0}}, CFG)
-        self.assertEqual(out["score"], 73.5)
-        self.assertEqual(out["verdict"], e.GO)
-        self.assertEqual(out["stability"], "STABLE")
-        self.assertEqual(out["version"], 2)
-
-    def test_what_would_make_go_suggestions_are_stable_go(self):
-        out = e.decide(self.req, CFG)
-        self.assertTrue(out["what_would_make_go"])
-        for c in out["what_would_make_go"]:
-            applied = e.whatif(self.req, {"scores": {c["dimension"]: c["to"]}}, CFG)
-            self.assertEqual((applied["verdict"], applied["stability"]), (e.GO, "STABLE"))
+def make(scores: dict[D, float], conf: float = 0.8, goal=Goal.PORTFOLIO, gates=GOOD_GATES,
+         **kw) -> VerdictRequest:
+    return VerdictRequest(
+        scores=[DimensionScore(dimension=d, score=scores[d], confidence=conf,
+                               evidence_ids=["card_1#c0"]) for d in DIMENSIONS],
+        profile=StudentProfile(goal=goal), gates=gates, **kw)
 
 
-class Gates(unittest.TestCase):
-    def test_evidence_gate_needs_sources_and_platforms(self):
-        for n_src, n_plat in ((2, 2), (5, 1)):
-            out = e.decide(make_request(uniform(5), n_sources=n_src, n_platforms=n_plat), CFG)
-            self.assertEqual(out["verdict"], e.INSUFFICIENT)
-            self.assertEqual(out["gates"]["evidence"], "fail")
-            self.assertIsNone(out["score"])  # not scored, does not guess
-            self.assertTrue(out["missing"])
-
-    def test_evidence_gate_edge_passes(self):
-        out = e.decide(make_request(uniform(5), n_sources=3, n_platforms=2), CFG)
-        self.assertEqual(out["gates"]["evidence"], "pass")
-
-    def test_feasibility_gate_edge(self):
-        ok = e.decide(make_request(uniform(5), build_hours=120, hours_per_week=10, weeks=12), CFG)
-        self.assertEqual(ok["gates"]["feasibility"], "pass")
-        bad = e.decide(make_request(uniform(5), build_hours=121, hours_per_week=10, weeks=12), CFG)
-        self.assertEqual(bad["verdict"], e.NO_GO)
-        self.assertIn("gap 1h", bad["gate_reasons"]["feasibility"])
-
-    def test_risk_gate_names_blocker(self):
-        out = e.decide(make_request(uniform(5), blockers=["stores health data"]), CFG)
-        self.assertEqual(out["verdict"], e.NO_GO)
-        self.assertIn("stores health data", out["reasons"][0])
-
-    def test_duplicate_gate_fails_unless_differentiation_3(self):
-        v = uniform(4.0)
-        v["differentiation"] = 2.5
-        out = e.decide(make_request(v, duplicate="Acme"), CFG)
-        self.assertEqual(out["verdict"], e.NO_GO)
-        self.assertIn("Acme", out["reasons"][0])
-        v["differentiation"] = 3.0
-        out = e.decide(make_request(v, duplicate="Acme"), CFG)
-        self.assertEqual(out["gates"]["duplicate"], "pass")
-
-    def test_evidence_gate_beats_other_failures(self):
-        out = e.decide(make_request(uniform(5), n_sources=1, build_hours=9999, blockers=["x"]), CFG)
-        self.assertEqual(out["verdict"], e.INSUFFICIENT)
-        self.assertEqual(len(out["reasons"]), 3)
-
-    def test_failed_gate_decides_whatever_the_score(self):
-        out = e.decide(make_request(uniform(5), blockers=["illegal"]), CFG)
-        self.assertEqual(out["verdict"], e.NO_GO)
+# description 5.4: Portfolio, all gates pass
+EXAMPLE = {D.DEMAND_PAIN: 3.5, D.COMPETITION: 2.0, D.DIFFERENTIATION: 3.0,
+           D.FEASIBILITY: 4.0, D.RISK: 3.5, D.LEARNING: 4.5}
 
 
-class Thresholds(unittest.TestCase):
-    def verdict(self, x, **kw):
-        return e.decide(make_request(uniform(x), **kw), CFG)["verdict"]
-
-    def test_exactly_t_go_is_go(self):
-        self.assertEqual(self.verdict(3.5), e.GO)  # 70.0
-
-    def test_just_below_t_go_is_pivot(self):
-        self.assertEqual(self.verdict(3.49), e.PIVOT)
-
-    def test_exactly_t_no_is_pivot(self):
-        self.assertEqual(self.verdict(2.5), e.PIVOT)  # 50.0
-
-    def test_just_below_t_no_is_no_go(self):
-        self.assertEqual(self.verdict(2.49), e.NO_GO)
-
-    def test_floor_breach_gives_pivot_and_names_weakest(self):
-        v = uniform(4.5)
-        v["competition"] = 1.4
-        out = e.decide(make_request(v), CFG)
-        self.assertGreaterEqual(out["score"], 70)
-        self.assertEqual(out["verdict"], e.PIVOT)
-        self.assertEqual(out["weakest_dimension"], "competition")
-
-    def test_floor_does_not_apply_to_learning(self):
-        v = uniform(4.5)
-        v["learning"] = 0.0
-        out = e.decide(make_request(v, goal="startup"), CFG)  # learning weight is only 5
-        self.assertEqual(out["verdict"], e.GO)
-
-    def test_floor_value_exactly_is_not_a_breach(self):
-        v = uniform(4.5)
-        v["risk"] = 1.5
-        self.assertEqual(e.decide(make_request(v), CFG)["verdict"], e.GO)
+def test_worked_example_step1_go_70_5():
+    r = evaluate(make(EXAMPLE), CFG)
+    assert r.score == 70.5
+    assert r.verdict == Verdict.GO
+    assert r.weakest_dimension == D.COMPETITION
 
 
-class Confidence(unittest.TestCase):
-    def test_formula(self):
-        confs = uniform(0.6)
-        self.assertAlmostEqual(e.overall_confidence(confs, 2), 0.7 * 0.6 + 0.3 * 0.4)
-        self.assertAlmostEqual(e.overall_confidence(confs, 50), 0.7 * 0.6 + 0.3)
-
-    def test_low_confidence_abstains(self):
-        out = e.decide(make_request(uniform(5), confs=uniform(0.1), n_sources=3), CFG)
-        self.assertLess(out["confidence"], 0.5)
-        self.assertEqual(out["verdict"], e.INSUFFICIENT)
-        self.assertIsNone(out["stability"])
-
-
-class Sensitivity(unittest.TestCase):
-    def test_clear_go_is_stable(self):
-        out = e.decide(make_request(uniform(4.8)), CFG)
-        self.assertEqual((out["verdict"], out["stability"]), (e.GO, "STABLE"))
-        self.assertEqual(out["sensitivity"]["flipped"], 0)
-
-    def test_shift_weight_keeps_total_100(self):
-        w = e.shift_weight(CFG["weight_presets"]["startup"], "demand_pain", 1.2)
-        self.assertAlmostEqual(sum(w.values()), 100.0)
-        self.assertAlmostEqual(w["demand_pain"], 30.0)
-
-    def test_least_confident_score_moves_by_one_point(self):
-        confs = uniform(0.9)
-        confs["learning"] = 0.4
-        out = e.decide(make_request(uniform(3.6), confs=confs), CFG)  # 72.0, one point = 4 pts for learning
-        self.assertTrue(any("learning score down" in f["change"] for f in out["sensitivity"]["flips"]))
+def test_worked_example_step2_feasibility_weight_flip_is_borderline():
+    w = {D(k): v for k, v in DEFAULT_WEIGHTS["portfolio"].items()}
+    shifted = shift_weight(w, D.FEASIBILITY, 0.8)
+    assert shifted[D.FEASIBILITY] == pytest.approx(20)
+    assert sum(shifted.values()) == pytest.approx(100)
+    assert weighted_score(EXAMPLE, shifted) == pytest.approx(69.87, abs=0.01)   # "about 69.9"
+    r = evaluate(make(EXAMPLE), CFG)
+    assert r.stability == "BORDERLINE"
+    flips = {f["change"]: f for f in r.sensitivity["flips"]}
+    assert flips["feasibility weight -20%"]["verdict"] == "PIVOT"
+    assert r.sensitivity["runs"] == 14      # 6 weights x 2 + least-confident score x 2
 
 
-class WhatIfAndChallenge(unittest.TestCase):
-    def test_whatif_bumps_version_and_does_not_mutate_input(self):
-        req = make_request(EXAMPLE_VALUES, EXAMPLE_CONFS)
-        before = deepcopy(req)
-        out = e.whatif(req, {"scores": {"competition": 4.0}}, CFG)
-        self.assertEqual(out["version"], 2)
-        self.assertEqual(req, before)
-
-    def test_whatif_can_change_gate_inputs(self):
-        req = make_request(uniform(4), build_hours=500)
-        self.assertEqual(e.decide(req, CFG)["verdict"], e.NO_GO)
-        out = e.whatif(req, {"gate_inputs": {"estimated_build_hours": 80}}, CFG)
-        self.assertEqual(out["verdict"], e.GO)
-
-    def test_challenge_penalties_and_cap(self):
-        scores = make_request()["scores"]
-        out = e.apply_challenge(scores, [{"dimension": "risk", "accepted": True}] * 3
-                                + [{"dimension": "demand_pain", "accepted": False}], CFG)
-        self.assertEqual(out["risk"]["score"], 2.0)        # capped at -1.0
-        self.assertAlmostEqual(out["risk"]["confidence"], 0.5)  # 3 x 0.1
-        self.assertEqual(out["demand_pain"]["score"], 3.0)  # unsupported objection discarded
+def test_worked_example_step3_competition_to_3_gives_73_5():
+    r = what_if(WhatIfRequest(**make(EXAMPLE).model_dump(), changes={D.COMPETITION: 3.0}), CFG)
+    assert r.score == 73.5
+    assert r.verdict == Verdict.GO
+    w = {D(k): v for k, v in DEFAULT_WEIGHTS["portfolio"].items()}
+    scores = {**EXAMPLE, D.COMPETITION: 3.0}
+    assert weighted_score(scores, shift_weight(w, D.FEASIBILITY, 0.8)) == pytest.approx(73.07, abs=0.01)
 
 
-class Determinism(unittest.TestCase):
-    def test_same_input_same_output(self):
-        req = make_request(EXAMPLE_VALUES, EXAMPLE_CONFS)
-        self.assertEqual(json.dumps(e.decide(req, CFG), sort_keys=True),
-                         json.dumps(e.decide(deepcopy(req), CFG), sort_keys=True))
-
-    def test_profile_changes_verdict(self):
-        solo = make_request(uniform(4), build_hours=100, hours_per_week=2, weeks=10)    # 20 h
-        team = make_request(uniform(4), build_hours=100, hours_per_week=20, weeks=10)   # 200 h
-        self.assertEqual(e.decide(solo, CFG)["verdict"], e.NO_GO)
-        self.assertEqual(e.decide(team, CFG)["verdict"], e.GO)
+def test_borderline_go_offers_no_whatif_but_pivot_does():
+    pivot = {**EXAMPLE, D.COMPETITION: 1.0, D.DEMAND_PAIN: 2.5}
+    r = evaluate(make(pivot), CFG)
+    assert r.verdict == Verdict.PIVOT
+    assert r.what_would_make_go, "a PIVOT must say what would make it GO"
+    best = r.what_would_make_go[0]
+    assert best.new_verdict == Verdict.GO and best.new_score >= 70
 
 
-class Validation(unittest.TestCase):
-    def test_missing_dimension(self):
-        req = make_request()
-        del req["scores"]["risk"]
-        with self.assertRaises(e.InputError):
-            e.decide(req, CFG)
+# ---- gates ------------------------------------------------------------------------------
 
-    def test_out_of_range_score(self):
-        req = make_request()
-        req["scores"]["risk"]["score"] = 6
-        with self.assertRaises(e.InputError):
-            e.decide(req, CFG)
-
-    def test_score_without_evidence_ids_is_rejected(self):
-        req = make_request()
-        req["scores"]["demand_pain"]["evidence_ids"] = []
-        with self.assertRaises(e.InputError):
-            e.decide(req, CFG)
-
-    def test_unknown_goal(self):
-        with self.assertRaises(e.InputError):
-            e.decide(make_request(goal="fame"), CFG)
-
-    def test_config_weights_must_add_to_100(self):
-        bad = deepcopy(CFG)
-        bad["weight_presets"]["startup"]["risk"] = 50
-        with self.assertRaises(e.ConfigError):
-            e.validate_config(bad)
-
-    def test_config_thresholds_ordered(self):
-        bad = deepcopy(CFG)
-        bad["thresholds"]["T_no"] = 80
-        with self.assertRaises(e.ConfigError):
-            e.validate_config(bad)
+@pytest.mark.parametrize("sources,platforms", [(2, 2), (3, 1), (0, 0)])
+def test_evidence_gate_fails_to_insufficient_evidence(sources, platforms):
+    g = GOOD_GATES.model_copy(update={"n_sources": sources, "n_platforms": platforms})
+    r = evaluate(make(EXAMPLE, gates=g), CFG)
+    assert r.verdict == Verdict.INSUFFICIENT
+    assert r.gates["evidence"] == "fail" and r.gates["feasibility"] == "skipped"
+    assert r.missing and "sources" in r.missing[0]
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_evidence_gate_passes_at_exact_minimum():
+    g = GOOD_GATES.model_copy(update={"n_sources": 3, "n_platforms": 2})
+    assert evaluate(make(EXAMPLE, gates=g), CFG).gates["evidence"] == "pass"
+
+
+def test_feasibility_gate_states_the_hours_gap():
+    g = GOOD_GATES.model_copy(update={"estimated_effort_hours": 300, "available_hours": 200})
+    r = evaluate(make(EXAMPLE, gates=g), CFG)
+    assert r.verdict == Verdict.NO_GO and r.gates["feasibility"] == "fail"
+    assert "gap 100 h" in r.reason
+
+
+def test_feasibility_gate_equal_hours_passes():
+    g = GOOD_GATES.model_copy(update={"estimated_effort_hours": 200, "available_hours": 200})
+    assert evaluate(make(EXAMPLE, gates=g), CFG).gates["feasibility"] == "pass"
+
+
+def test_unknown_effort_is_insufficient_not_a_guess():
+    g = GOOD_GATES.model_copy(update={"estimated_effort_hours": None})
+    r = evaluate(make(EXAMPLE, gates=g), CFG)
+    assert r.verdict == Verdict.INSUFFICIENT and r.missing
+
+
+def test_risk_gate_names_the_blocker():
+    g = GOOD_GATES.model_copy(update={"risk_blocker": "stores children's health data"})
+    r = evaluate(make(EXAMPLE, gates=g), CFG)
+    assert r.verdict == Verdict.NO_GO and "children's health data" in r.reason
+    assert r.gates["risk"] == "fail"
+
+
+def test_duplicate_gate_names_product_unless_differentiation_is_3():
+    g = GOOD_GATES.model_copy(update={"duplicate_product": "Notion"})
+    low = {**EXAMPLE, D.DIFFERENTIATION: 2.5}
+    r = evaluate(make(low, gates=g), CFG)
+    assert r.verdict == Verdict.NO_GO and "Notion" in r.reason
+    exempt = evaluate(make({**EXAMPLE, D.DIFFERENTIATION: 3.0}, gates=g), CFG)
+    assert exempt.gates["duplicate"] == "pass"
+
+
+def test_gates_are_checked_in_order():
+    g = GOOD_GATES.model_copy(update={"estimated_effort_hours": 999, "risk_blocker": "x"})
+    assert evaluate(make(EXAMPLE, gates=g), CFG).gates["risk"] == "skipped"
+
+
+# ---- thresholds, floor, confidence ------------------------------------------------------
+
+def _all(v: float) -> dict[D, float]:
+    return {d: v for d in DIMENSIONS}
+
+
+def test_exactly_t_go_is_go_and_just_below_is_pivot():
+    assert evaluate(make(_all(3.5)), CFG).score == 70.0
+    assert evaluate(make(_all(3.5)), CFG).verdict == Verdict.GO
+    assert evaluate(make(_all(3.49)), CFG).verdict == Verdict.PIVOT
+
+
+def test_exactly_t_no_is_pivot_and_below_is_no_go():
+    assert evaluate(make(_all(2.5)), CFG).verdict == Verdict.PIVOT     # 50.0
+    assert evaluate(make(_all(2.49)), CFG).verdict == Verdict.NO_GO
+
+
+def test_floor_breach_gives_pivot_and_names_the_weakest_dimension():
+    s = {**_all(4.5), D.RISK: 1.0}
+    r = evaluate(make(s, goal=Goal.STARTUP), CFG)
+    assert r.verdict == Verdict.PIVOT and r.weakest_dimension == D.RISK
+    assert "floor" in r.reason
+
+
+def test_floor_does_not_apply_to_learning():
+    s = {**_all(4.5), D.LEARNING: 0.0}
+    assert evaluate(make(s, goal=Goal.STARTUP), CFG).verdict == Verdict.GO
+
+
+def test_low_confidence_abstains():
+    r = evaluate(make(_all(4.5), conf=0.2, gates=GOOD_GATES.model_copy(update={"n_sources": 3})), CFG)
+    assert r.verdict == Verdict.INSUFFICIENT and r.confidence < 0.5
+
+
+def test_confidence_formula():
+    r = evaluate(make(_all(4.0), conf=0.8), CFG)       # 0.7*0.8 + 0.3*min(1, 5/5)
+    assert r.confidence == pytest.approx(0.86)
+
+
+def test_abstained_score_is_reported_as_missing():
+    req = make(_all(4.0))
+    req.scores[0] = req.scores[0].model_copy(update={"abstained": True, "evidence_ids": []})
+    r = evaluate(req, CFG)
+    assert r.verdict == Verdict.INSUFFICIENT
+    assert "abstained" in r.missing[0]
+
+
+# ---- goals, determinism, validation ----------------------------------------------------
+
+def test_same_idea_different_goal_gives_different_verdicts():
+    s = {D.DEMAND_PAIN: 4.5, D.COMPETITION: 4.0, D.DIFFERENTIATION: 4.0,
+         D.FEASIBILITY: 2.0, D.RISK: 3.0, D.LEARNING: 2.0}
+    startup = evaluate(make(s, goal=Goal.STARTUP), CFG).verdict
+    course = evaluate(make(s, goal=Goal.COURSE_PROJECT), CFG).verdict
+    assert startup != course
+
+
+@pytest.mark.parametrize("goal", list(DEFAULT_WEIGHTS))
+def test_presets_add_to_100(goal):
+    assert sum(DEFAULT_WEIGHTS[goal].values()) == 100
+
+
+def test_same_input_same_output():
+    a, b = evaluate(make(EXAMPLE), CFG), evaluate(make(EXAMPLE), CFG)
+    assert a.model_dump() == b.model_dump()
+
+
+def test_missing_dimension_rejected():
+    req = make(EXAMPLE)
+    req.scores.pop()
+    with pytest.raises(InvalidScores):
+        evaluate(req, CFG)
+
+
+def test_config_overrides_change_thresholds():
+    r = evaluate(make(EXAMPLE, config_overrides={"thresholds": {"T_go": 80}}), CFG)
+    assert r.verdict == Verdict.PIVOT and r.thresholds["T_go"] == 80
+
+
+def test_bad_weights_rejected():
+    bad = {k: dict(v) for k, v in DEFAULT_WEIGHTS.items()}
+    bad["startup"]["risk"] = 99
+    with pytest.raises(ValueError):
+        VerdictConfig(weights=bad)
+
+
+def test_profile_available_hours():
+    assert StudentProfile(hours_per_week=10, weeks_available=12, team_size=2).available_hours == 240

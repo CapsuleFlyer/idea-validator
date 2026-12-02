@@ -1,24 +1,13 @@
 #!/usr/bin/env bash
-# usage: scripts/deploy.sh <registry> <tag>   Needs KUBECONFIG and kubectl.
-# Renders k8s/ with the registry and commit-SHA tag, applies it, waits for every rollout.
-# If a rollout fails the script fails (so Jenkins stops). Roll back with:
-#   kubectl rollout undo deploy/<name> -n idea-validator
+# Point each Deployment at the new tag and wait for the rollout; on failure roll back and fail the pipeline.
 set -euo pipefail
-cd "$(dirname "$0")/.."; . scripts/_services.sh
-REGISTRY="${1:?registry}"; TAG="${2:?tag}"
-NS=idea-validator
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-cp -r k8s "$TMP/k8s"
-REGISTRY="$REGISTRY" TAG="$TAG" SERVICES="$SERVICES" python3 - "$TMP/k8s/kustomization.yaml" <<'PY'
-import os, re, sys
-path = sys.argv[1]
-text = open(path).read()
-text = text.split("images:")[0] + "images:\n" + "".join(
-    f"  - name: registry/{s}\n    newName: {os.environ['REGISTRY']}/{s}\n    newTag: {os.environ['TAG']}\n"
-    for s in os.environ["SERVICES"].split())
-open(path, "w").write(text)
-PY
-kubectl apply -k "$TMP/k8s"
-for s in $SERVICES; do
-  kubectl rollout status "deploy/$s" -n "$NS" --timeout=120s
+: "${TAG:?}"; : "${REGISTRY:?}"; NS="${NS:-idea-validator}"
+kubectl apply -k k8s/overlays/dev
+for d in gateway orchestrator kb agents scorer verdict critic toolgate agentops ui; do
+  kubectl -n "$NS" set image "deploy/$d" "$d=$REGISTRY/$d:$TAG"
+done
+for d in gateway orchestrator kb agents scorer verdict critic toolgate agentops ui; do
+  if ! kubectl -n "$NS" rollout status "deploy/$d" --timeout=180s; then
+    echo "rollout of $d failed; rolling back"; kubectl -n "$NS" rollout undo "deploy/$d"; exit 1
+  fi
 done

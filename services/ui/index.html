@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea Validator</title>
+<style>
+ body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1b1b1f}
+ fieldset{margin:1rem 0;border:1px solid #ccd;border-radius:8px} label{display:block;margin:.4rem 0}
+ input,textarea,select{font:inherit;width:100%;box-sizing:border-box;padding:.4rem}
+ button{font:inherit;padding:.5rem 1rem;margin:.3rem .3rem .3rem 0;cursor:pointer}
+ .card{border:2px solid #888;border-radius:10px;padding:1rem;margin-top:1rem} .GO{border-color:#1a7f37}.PIVOT{border-color:#bf8700}
+ .NO-GO{border-color:#cf222e}.INSUFFICIENT_EVIDENCE{border-color:#6e7781} #log{font:13px monospace;background:#f6f8fa;padding:.5rem;max-height:10rem;overflow:auto}
+ .v{font-size:1.6rem;font-weight:700} table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid #ddd;padding:.25rem;text-align:left}
+</style></head><body>
+<h1>Idea Validator</h1>
+<p><small>First working slice (login, profile, Validate with live progress, verdict card, what-if). Discover, approvals, challenge button, compare and history are TODO: see docs/STATUS.md.</small></p>
+<fieldset><legend>Account</legend>
+ <label>Email <input id="email" type="email" value=""></label>
+ <label>Password (8+ chars) <input id="password" type="password"></label>
+ <button onclick="auth('register')">Register</button><button onclick="auth('login')">Log in</button> <span id="who"></span>
+</fieldset>
+<fieldset><legend>Profile</legend>
+ <label>Skills (comma separated) <input id="skills" value="python"></label>
+ <label>Hours per week <input id="hours" type="number" value="10"></label>
+ <label>Weeks available <input id="weeks" type="number" value="12"></label>
+ <label>Team size <input id="team" type="number" value="1"></label>
+ <label>Goal <select id="goal"><option>course_project</option><option>portfolio</option><option>startup</option></select></label>
+ <button onclick="saveProfile()">Save profile</button>
+</fieldset>
+<fieldset><legend>Validate an idea</legend>
+ <label>Title <input id="title" value="SlideCards"></label>
+ <label>Description <textarea id="desc" rows="3">A web app that turns lecture slides into flashcards for students, fixing manual flashcard making</textarea></label>
+ <button onclick="validate()">Validate</button>
+ <div id="log"></div>
+</fieldset>
+<div id="out"></div>
+<script src="/config.js"></script>
+<script>
+const API = (window.APP_CONFIG && window.APP_CONFIG.apiBase) || "/api";   // set at RUNTIME (config.js), never baked into the image
+let token = "", runId = "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hdr = () => ({"Content-Type":"application/json", "Authorization":"Bearer "+token});
+async function call(method, path, body){
+  const r = await fetch(API+path, {method, headers:hdr(), body: body?JSON.stringify(body):undefined});
+  const j = await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.message||r.statusText); return j;
+}
+async function auth(kind){
+  try{ const j = await call("POST","/auth/"+kind,{email:$("email").value,password:$("password").value});
+    token=j.token; $("who").textContent="logged in as "+j.user_id; }catch(e){ alert(e.message); }
+}
+async function saveProfile(){
+  try{ await call("PUT","/profile",{skills:$("skills").value.split(",").map(s=>s.trim()).filter(Boolean),
+    hours_per_week:+$("hours").value, weeks_available:+$("weeks").value, team_size:+$("team").value, goal:$("goal").value});
+    alert("profile saved"); }catch(e){ alert(e.message); }
+}
+async function validate(){
+  try{
+    $("out").innerHTML=""; $("log").textContent="";
+    runId=(await call("POST","/validate",{title:$("title").value,description:$("desc").value})).run_id;
+    const es=new EventSource(API+"/runs/"+runId+"/events?token="+encodeURIComponent(token));
+    es.onmessage=m=>{const e=JSON.parse(m.data); $("log").textContent+=`[${e.type}] ${e.message}\n`;};
+    es.addEventListener("end",async()=>{es.close(); const st=await call("GET","/runs/"+runId);
+      st.status==="done"?card(st.result):($("out").textContent="Run failed: "+st.error);});
+  }catch(e){ alert(e.message); }
+}
+function card(r){
+  const v=r.verdict, rows=r.scores.map(s=>`<tr><td>${esc(s.dimension)}</td><td>${s.score}</td><td>${s.confidence}</td><td>${s.evidence_ids.map(esc).join(", ")}</td></tr>`).join("");
+  const wm=(v.what_would_make_go||[]).map(w=>`<li>${esc(w.change)} ${w.new_score?`&rarr; ${w.new_score} ${esc(w.new_verdict||"")}`:""}`+
+    (w.dimension?` <button onclick="whatif('${w.dimension}',${w.new_score})">apply</button>`:"")+`</li>`).join("");
+  $("out").innerHTML=`<div class="card ${v.verdict}"><div class="v">${esc(v.verdict)} <small>(${esc(v.stability)}, score ${v.score}, confidence ${v.confidence})</small></div>
+   <p>${esc(v.reason)}</p>${(v.missing||[]).length?"<p><b>Missing:</b> "+v.missing.map(esc).join("; ")+"</p>":""}
+   <p>Gates: ${Object.entries(v.gates).map(([k,x])=>esc(k)+"="+esc(x)).join(", ")}</p>
+   <table><tr><th>dimension</th><th>score</th><th>conf</th><th>evidence</th></tr>${rows}</table>
+   ${wm?"<h4>What would make this GO</h4><ul>"+wm+"</ul>":""}
+   <p><small>engine ${esc(v.versions.engine)} · run ${esc(r.run_id)}</small></p></div>`;
+}
+async function whatif(dim){
+  const cur=JSON.parse(JSON.stringify((await call("GET","/runs/"+runId)).result.scores)).find(s=>s.dimension===dim).score;
+  const v2=await call("POST","/ideas/"+runId+"/whatif",{changes:{[dim]:Math.min(5,cur+1)}});
+  const d=document.createElement("div"); d.className="card "+v2.verdict;
+  d.innerHTML=`<b>Version 2 (from the engine): ${esc(v2.verdict)} score ${v2.score} (${esc(v2.stability)})</b>`; $("out").appendChild(d);
+}
+</script></body></html>

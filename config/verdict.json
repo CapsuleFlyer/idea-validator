@@ -1,13 +1,45 @@
 {
-  "config_version": "w1",
-  "weight_presets": {
-    "startup":        {"demand_pain": 25, "competition": 20, "differentiation": 20, "feasibility": 15, "risk": 15, "learning": 5},
-    "portfolio":      {"demand_pain": 15, "competition": 15, "differentiation": 15, "feasibility": 25, "risk": 10, "learning": 20},
-    "course_project": {"demand_pain": 10, "competition": 10, "differentiation": 15, "feasibility": 35, "risk": 10, "learning": 20}
+  "weights": {
+    "startup": {
+      "demand_pain": 25,
+      "competition": 20,
+      "differentiation": 20,
+      "feasibility": 15,
+      "risk": 15,
+      "learning": 5
+    },
+    "portfolio": {
+      "demand_pain": 15,
+      "competition": 15,
+      "differentiation": 15,
+      "feasibility": 25,
+      "risk": 10,
+      "learning": 20
+    },
+    "course_project": {
+      "demand_pain": 10,
+      "competition": 10,
+      "differentiation": 15,
+      "feasibility": 35,
+      "risk": 10,
+      "learning": 20
+    }
   },
-  "thresholds": {"T_go": 70, "T_no": 50, "floor": 1.5, "min_confidence": 0.5},
-  "gates": {"min_sources": 3, "min_platforms": 2, "duplicate_min_differentiation": 3},
-  "sensitivity": {"weight_delta": 0.2, "score_delta": 1.0},
-  "challenge": {"score_penalty": 0.5, "max_score_penalty": 1.0, "confidence_penalty": 0.1},
-  "require_evidence_ids": true
+  "thresholds": {
+    "T_go": 70.0,
+    "T_no": 50.0,
+    "floor": 1.5
+  },
+  "min_confidence": 0.5,
+  "min_sources": 3,
+  "min_platforms": 2,
+  "duplicate_exempt_differentiation": 3.0,
+  "weight_shift": 0.2,
+  "score_shift": 1.0,
+  "whatif_step": 0.5,
+  "versions": {
+    "engine": "m11@v1",
+    "rubrics": "r1",
+    "profile_weights": "w1"
+  }
 }

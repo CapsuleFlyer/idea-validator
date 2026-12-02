@@ -1,8 +1,16 @@
-# TODO: write anchors 0-5 and at least one worked example per level. Copy the shape of demand_pain.yaml.
 dimension: differentiation
-version: 0
-scale: 0-5
-anchors: {}
-features: []
+version: 1
+scale: 0-5            # 5 = a clear gap that existing products do not address
+anchors:
+  5: "A gap confirmed by several complaints about existing products; the idea addresses it directly."
+  4: "A clear gap named in one or two complaints; the idea addresses it."
+  3: "The idea differs in audience or approach from the nearest product (needed to pass the Duplicate gate)."
+  2: "Small differences only (price, branding, minor features)."
+  1: "Nearly the same as an existing product."
+  0: "A renamed copy of an existing product."
+features: [max_similarity, gap_complaints, n_competitors]
 output_schema: score, confidence, evidence_ids, reason
-examples: []
+examples:
+  - input: "IDEA: Notion clone for students. EVIDENCE: card for Notion with the same features."
+    expected: {score: 0, evidence_ids: ["<the Notion card>"]}
+# TODO(team): one worked example for every level 0-5.

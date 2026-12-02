@@ -1,8 +1,16 @@
-# TODO: write anchors 0-5 and at least one worked example per level. Copy the shape of demand_pain.yaml.
 dimension: learning
-version: 0
-scale: 0-5
-anchors: {}
-features: []
+version: 1
+scale: 0-5            # 5 = teaches skills the student wants and shows well on a CV
+anchors:
+  5: "Uses 2+ of the student's target skills and ends in a deployable, demoable product."
+  4: "Uses one target skill and ends in something demoable."
+  3: "Useful practice but little that is new or impressive."
+  2: "Mostly repeats skills the student already has."
+  1: "Little learning; mostly configuration or data entry."
+  0: "No learning value for the student's stated interests."
+features: [skill_gain, demo_value]
 output_schema: score, confidence, evidence_ids, reason
-examples: []
+examples:
+  - input: "PROFILE: wants to learn Kubernetes. IDEA: multi-service app deployed on k8s."
+    expected: {score: 5, evidence_ids: ["<cards showing demand for the skill>"]}
+# TODO(team): one worked example for every level 0-5.

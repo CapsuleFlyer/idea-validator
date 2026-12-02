@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "baseline": "eval/experiments/baseline.json",
+  "candidate": "eval/experiments/candidate/candidate.json",
+  "failures": [
+    "module.gap: delta +0.0000 is below allowed +0.5000",
+    "e2e.faithfulness: missing numeric baseline or candidate value",
+    "e2e.citation_validity: missing numeric baseline or candidate value",
+    "e2e.answer_contains_expected: missing numeric baseline or candidate value"
+  ]
+}

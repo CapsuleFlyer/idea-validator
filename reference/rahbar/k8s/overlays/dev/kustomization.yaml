@@ -1,0 +1,9 @@
+# Local minikube: the real pipeline. Chroma retrieval, Ollama on the laptop for embeddings and
+# generation (see the ConfigMap in ../../base), images built locally and tagged `dev` (make images).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../base]
+images:
+  - {name: rahbar-api, newTag: dev}
+  - {name: rahbar-indexer, newTag: dev}
+  - {name: rahbar-ui, newTag: dev}

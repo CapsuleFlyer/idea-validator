@@ -1,8 +1,16 @@
-# TODO: write anchors 0-5 and at least one worked example per level. Copy the shape of demand_pain.yaml.
 dimension: risk
-version: 0
-scale: 0-5
-anchors: {}
-features: []
+version: 1
+scale: 0-5            # 5 = no legal, privacy, safety or platform-dependency concern
+anchors:
+  5: "No personal data, no regulated domain, no dependency on a single platform's goodwill."
+  4: "Minor concern (public data only, or one replaceable API)."
+  3: "Stores ordinary personal data, or depends on one platform's API terms."
+  2: "Sensitive data (location, finance) or a platform that restricts this use."
+  1: "Regulated domain (health, children, payments) needing compliance work."
+  0: "A legal or safety blocker: the idea cannot lawfully or safely ship as described."
+features: [risk_flags, platform_dependency]
 output_schema: score, confidence, evidence_ids, reason
-examples: []
+examples:
+  - input: "IDEA: scrape private Instagram profiles. EVIDENCE: platform terms forbid it."
+    expected: {score: 0, evidence_ids: ["<the terms card>"]}
+# TODO(team): one worked example for every level 0-5.

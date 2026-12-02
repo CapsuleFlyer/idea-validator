@@ -1,14 +1,18 @@
-# Versioned rubric. A change means a new version and a new evaluation (never edit a released version).
 dimension: demand_pain
-version: 3
+version: 1
 scale: 0-5            # higher is better for the student
 anchors:
   5: "Five or more independent sources on 2+ platforms show the same recurring problem, with growth in the last 6 months."
-  4: "TODO: write this anchor"
+  4: "Four or more independent sources on 2+ platforms show the problem; growth is flat or unknown."
   3: "Two or three sources show the problem, no clear growth."
-  2: "TODO: write this anchor"
+  2: "Two sources, or several sources that describe slightly different problems."
   1: "A single weak or old mention."
   0: "No evidence of the problem."
 features: [n_sources, n_platforms, complaint_count, trend_growth]
 output_schema: score, confidence, evidence_ids, reason
-examples: []          # TODO: at least one worked example per level
+examples:
+  - input: "IDEA: automatic export of lecture slides to flashcards. EVIDENCE: 6 HN threads + 3 Reddit posts in 2026 asking for it."
+    expected: {score: 5, evidence_ids: ["<cite the threads>"]}
+  - input: "IDEA: ... EVIDENCE: one 2019 forum post."
+    expected: {score: 1, evidence_ids: ["<the post>"]}
+# TODO(team): one worked example for every level 0-5 (Guide section 10).

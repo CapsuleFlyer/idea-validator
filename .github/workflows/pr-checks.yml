@@ -1,47 +1,45 @@
 name: pr-checks
 on:
   pull_request:
-  workflow_dispatch:
-
+  push: { branches: [main] }
+permissions: { contents: read }
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install -r requirements-dev.txt
-      - run: ruff check .
-      - name: Unit tests (verdict engine first, it is the core of the grade)
+        with: { python-version: "3.12", cache: pip }
+      - name: install
         run: |
-          (cd services/verdict && python -m pytest -q)
-          (cd services/tools && python -m pytest -q)
-          python -m pytest tests -q
-      # TODO when they exist: component tests for the UI, retrieval quality gate (eval/retrieval),
-      # mypy on services. Make each a required check on main.
-
+          pip install -e libs/common pytest pytest-asyncio ruff mypy uvicorn pydantic-settings PyYAML \
+            chromadb-client==1.0.12 posthog==5.4.0
+      - run: ruff check libs services jobs scripts
+      - name: unit + end-to-end tests (verdict engine, scorer, kb, tool layer, critic, agents, orchestrator, gateway)
+        run: ./scripts/test_all.sh
+      # TODO(team): retrieval quality gate. Fail if recall@k on the 20 hand-written queries drops below
+      # eval/retrieval_baseline.json (port the harness from reference/rahbar/eval).
+      # TODO(team): `mypy services` once the type hints are tightened.
   docker:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        service: [gateway, orchestrator, tools, kb, scorer, verdict, agentops]
+        image: [gateway, orchestrator, kb, agents, scorer, verdict, critic, toolgate, agentops, scouts, ui]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t ${{ matrix.service }}:${{ github.sha }} services/${{ matrix.service }}
+      - run: docker build -f services/${{ matrix.image }}/Dockerfile -t idea-validator/${{ matrix.image }}:${{ github.sha }} .
       - uses: aquasecurity/trivy-action@0.24.0
         with:
-          image-ref: "${{ matrix.service }}:${{ github.sha }}"
+          image-ref: idea-validator/${{ matrix.image }}:${{ github.sha }}
           exit-code: "1"
-          severity: "CRITICAL"
-
+          severity: CRITICAL
+          ignore-unfixed: true
   manifests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install kubeconform
+      - name: validate Kubernetes manifests
         run: |
-          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
-          sudo mv kubeconform /usr/local/bin/
-      - name: Validate rendered manifests
-        run: kubectl kustomize k8s | kubeconform -strict -summary -ignore-missing-schemas
+          curl -sL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary -ignore-missing-schemas k8s/base/*.yaml

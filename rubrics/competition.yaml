@@ -1,8 +1,16 @@
-# TODO: write anchors 0-5 and at least one worked example per level. Copy the shape of demand_pain.yaml.
 dimension: competition
-version: 0
-scale: 0-5
-anchors: {}
-features: []
+version: 1
+scale: 0-5            # 5 = few or weak direct competitors, room to enter
+anchors:
+  5: "No direct competitor found in the knowledge base; only adjacent tools."
+  4: "One or two small or stale direct competitors."
+  3: "Several competitors, none dominant, or one strong competitor with clear gaps."
+  2: "A few established competitors with funding and active development."
+  1: "A crowded niche with well-funded incumbents."
+  0: "A dominant incumbent offers the same core features for the same user for free."
+features: [n_competitors, max_funding_usd, max_similarity, niche_saturation]
 output_schema: score, confidence, evidence_ids, reason
-examples: []
+examples:
+  - input: "IDEA: ... EVIDENCE: 2 seed-stage launches in this niche, last updated 2024."
+    expected: {score: 4, evidence_ids: ["<the two cards>"]}
+# TODO(team): one worked example for every level 0-5.

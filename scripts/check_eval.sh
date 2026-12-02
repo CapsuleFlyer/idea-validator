@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# TODO: wait for the eval Job, read its result JSON, compare with eval/baseline.json, exit 1 if worse.
 set -euo pipefail
-kubectl wait --for=condition=complete job/eval -n idea-validator --timeout=900s
-echo "TODO: compare results with the stored baseline"
+NS="${NS:-idea-validator}"
+kubectl -n "$NS" delete job eval --ignore-not-found
+kubectl apply -f k8s/base/eval-job.yaml
+kubectl -n "$NS" wait --for=condition=complete job/eval --timeout=600s || { kubectl -n "$NS" logs job/eval; exit 1; }
+kubectl -n "$NS" logs job/eval

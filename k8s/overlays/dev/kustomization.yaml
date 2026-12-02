@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+patches:
+- target:
+    kind: Deployment
+    name: gateway
+  patch: "- op: replace\n  path: /spec/replicas\n  value: 1\n"
+images:
+- name: idea-validator/gateway
+  newTag: dev
+- name: idea-validator/orchestrator
+  newTag: dev
+- name: idea-validator/kb
+  newTag: dev
+- name: idea-validator/agents
+  newTag: dev
+- name: idea-validator/scorer
+  newTag: dev
+- name: idea-validator/verdict
+  newTag: dev
+- name: idea-validator/critic
+  newTag: dev
+- name: idea-validator/toolgate
+  newTag: dev
+- name: idea-validator/agentops
+  newTag: dev
+- name: idea-validator/ui
+  newTag: dev
+- name: idea-validator/scouts
+  newTag: dev
+- name: idea-validator/eval
+  newTag: dev
