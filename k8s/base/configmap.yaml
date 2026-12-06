@@ -36,7 +36,7 @@ data:
   TOOLGATE_URL: http://toolgate:8000
   TRACE_DIR: /traces
   DATA_DIR: /data
-  SEED_FILE: /app/data/seed_cards.jsonl
+  SEED_FILE: ""
   VERDICT_CONFIG_PATH: /config/verdict.json
   SCORER_PROVIDER: stub
   SCORER_FALLBACK: none
