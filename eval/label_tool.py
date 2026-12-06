@@ -2,6 +2,8 @@
 
   python eval/label_tool.py init   --who ali      # writes eval/labels_ali.jsonl (blind: no design_intent column)
   python eval/label_tool.py init   --who sara     # each person fills in "human" for every row, ALONE
+  python eval/label_tool.py label  --who ali      # easiest: shows each idea and asks for g / p / n / i (saves after every answer)
+  python eval/label_tool.py finish --who ali      # ONE labeller only: writes labelled_ideas.jsonl and says so honestly in labelled_by
   python eval/label_tool.py merge  eval/labels_ali.jsonl eval/labels_sara.jsonl
         -> agreement and Cohen's kappa, eval/disagreements.json, and (when every row agrees or is
            resolved) eval/labelled_ideas.jsonl with labelled_by filled in
@@ -87,6 +89,71 @@ def cmd_init(a: argparse.Namespace) -> int:
     return 0
 
 
+KEYS = {"g": "GO", "p": "PIVOT", "n": "NO-GO", "i": "INSUFFICIENT_EVIDENCE"}
+
+
+def parse_key(answer: str) -> str | None:
+    """'g' -> GO, 'p' -> PIVOT, 'n' -> NO-GO, 'i' -> INSUFFICIENT_EVIDENCE; anything else -> None. Pure; tested."""
+    return KEYS.get(answer.strip().lower()[:1]) if answer.strip() else None
+
+
+def cmd_label(a: argparse.Namespace) -> int:
+    path = HERE / f"labels_{a.who}.jsonl"
+    if not path.exists():
+        print(f"{path} not found: run  python eval/label_tool.py init --who {a.who}  first", file=sys.stderr)
+        return 1
+    rows = read(path)
+    todo = [r for r in rows if not r.get("human")]
+    print(f"{len(todo)} of {len(rows)} ideas left. Answer from what you know of the market, for THIS student's profile.\n"
+          "  g = GO   p = PIVOT   n = NO-GO   i = INSUFFICIENT_EVIDENCE (can't find 3 independent sources)   s = skip   q = save and quit\n")
+    for r in todo:
+        p = r["profile"]
+        print("-" * 78)
+        print(f"{r['id']}  {r['title']}  [{r.get('niche', 'no niche')}]\n{r['description']}")
+        print(f"STUDENT: {p['hours_per_week']} h/week for {p['weeks_available']} weeks "
+              f"= {p['hours_per_week'] * p['weeks_available']} h total, team of {p['team_size']}, goal: {p['goal']}, skills: {', '.join(p['skills'])}")
+        while True:
+            ans = input("verdict (g/p/n/i/s/q) > ").strip().lower()
+            if ans == "q":
+                print("saved. Run the same command again to continue.")
+                return 0
+            if ans == "s":
+                break
+            verdict = parse_key(ans)
+            if verdict:
+                r["human"] = verdict
+                path.write_text("".join(json.dumps(x) + "\n" for x in rows))
+                break
+            print("  please type g, p, n, i, s or q")
+    left = sum(1 for r in rows if not r.get("human"))
+    print(f"\ndone: {len(rows) - left} labelled, {left} left." + ("" if left else " Now run the merge step."))
+    return 0
+
+
+def finish_single(rows: list[dict], who: str, note: str) -> list[dict]:
+    """One labeller: check every row has a verdict and stamp labelled_by honestly. No kappa is possible. Pure; tested."""
+    errs = validate(rows, who)
+    if errs:
+        raise ValueError("\n".join(errs))
+    return [{k: v for k, v in r.items() if k != "design_intent"} | {"labelled_by": f"{who} ({note})"} for r in rows]
+
+
+def cmd_finish(a: argparse.Namespace) -> int:
+    path = HERE / f"labels_{a.who}.jsonl"
+    if not path.exists():
+        print(f"{path} not found", file=sys.stderr)
+        return 1
+    try:
+        final = finish_single(read(path), a.who, a.note)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    Path(a.out).write_text("".join(json.dumps(r) + "\n" for r in final))
+    counts = {v: sum(r["human"] == v for r in final) for v in VERDICTS}
+    print(f"wrote {a.out}: {counts}\nSingle labeller: there is NO kappa. Say so in the report (known limits) and in docs/AI-USAGE.md.")
+    return 0
+
+
 def cmd_merge(a: argparse.Namespace) -> int:
     ra, rb = read(a.a), read(a.b)
     names = [Path(p).stem.removeprefix("labels_") for p in (a.a, a.b)]
@@ -115,6 +182,14 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("--who", required=True)
     i.add_argument("--force", action="store_true")
     i.set_defaults(fn=cmd_init)
+    lb = sub.add_parser("label")
+    lb.add_argument("--who", required=True)
+    lb.set_defaults(fn=cmd_label)
+    f = sub.add_parser("finish")
+    f.add_argument("--who", required=True)
+    f.add_argument("--note", default="single labeller, reviewed AI-suggested labels")
+    f.add_argument("--out", default=str(HERE / "labelled_ideas.jsonl"))
+    f.set_defaults(fn=cmd_finish)
     m = sub.add_parser("merge")
     m.add_argument("a")
     m.add_argument("b")
