@@ -1,58 +1,38 @@
-# Fine-tuning: how to run it and what to record (M10 / M10t)
+# Fine-tuning: settings and results (M10 / M10t)
 
-Everything below is a **procedure**. No training has been run yet: the settings table and the results are empty on purpose.
-Fill them from `run_settings.json` and `docs/finetune-comparison.md` after you run it. Do not write numbers you did not measure.
-
-## 1. Data (needs real cards first: `scripts/collect_cards.sh run`)
-```bash
-# draft >= 300 examples with a hosted teacher model (free Groq key), 10 first to check the format and the quota
-LLM_API_KEY=... python jobs/finetune/draft_labels.py --cards services/kb/data/cards_snapshot.jsonl --limit 10 --out /tmp/try.jsonl
-LLM_API_KEY=... python jobs/finetune/draft_labels.py --cards services/kb/data/cards_snapshot.jsonl --per-dimension 70 --out jobs/finetune/out/examples.jsonl
-python jobs/finetune/draft_labels.py --report jobs/finetune/out/examples.jsonl      # examples per dimension x score level
-python jobs/finetune/check_labels.py --examples jobs/finetune/out/examples.jsonl --who <you> --n 70   # BOTH members: >= 60 checked in total
-python jobs/finetune/build_dataset.py --examples jobs/finetune/out/examples.jsonl --out jobs/finetune/out
-```
-`--offline` makes labels from the scorer's own heuristic. It exists to test the pipeline. **Never submit a model trained on offline labels.**
-`build_dataset.py` excludes every idea in `eval/labelled_ideas.jsonl` (by id and by title) and splits by idea into train / val / test.
-Commit `jobs/finetune/out/*.jsonl` (the spec wants the data in the repository); they are small.
-
-## 2. Train (Colab or Kaggle, free T4)
-Open `jobs/finetune/train_colab.ipynb`, or run `train_lora.py` directly (the command is at the top of the file). It writes
-`run_settings.json` and `training_log.json`: copy both into `docs/finetune/` and paste the settings below.
+Trained with Unsloth on a free Colab T4 (not `train_lora.py`; the notebook used Unsloth's trainer). Every value below was read from `trainer_state.json`, `adapter_config.json` and `training_args.bin` of the run. Raw files: `docs/finetune/`.
 
 | Setting | Value |
 |---|---|
-| Base model | _(default Qwen/Qwen2.5-1.5B-Instruct; fill in what you used)_ |
-| LoRA rank / alpha / dropout | _from run_settings.json_ |
-| Learning rate / epochs / batch size (x grad accum) | _from run_settings.json_ |
-| QLoRA (4-bit) | _yes / no_ |
-| Train / val / test rows | _from build_dataset.py output_ |
-| Training time and GPU | _from run_settings.json_ |
-| Final validation loss | _from run_settings.json, and the curve from training_log.json_ |
+| Base model | Llama-3.2-1B-Instruct (`unsloth/Llama-3.2-1B-Instruct-unsloth-bnb-4bit`) |
+| Method | QLoRA: 4-bit base, LoRA adapters (peft 0.22.0) |
+| LoRA rank / alpha / dropout | 16 / 32 / 0.05 |
+| LoRA target modules | q, k, v, o, gate, up, down projections |
+| Learning rate / schedule | 2e-4, linear, 10 warmup steps |
+| Epochs | 5 (135 steps, 27 per epoch) |
+| Batch size | 2 per device; 27 steps per epoch on 216 rows implies an effective batch of 8 (check the notebook's gradient-accumulation setting, `training_args.bin` printed 1) |
+| Optimizer / weight decay | AdamW 8-bit / 0.001 |
+| Precision | fp16 |
+| Seed | 3407 |
+| Train / val / test rows | 216 / 24 / 36 (split by idea; labelled set excluded) |
+| GPU | Tesla T4, 15 GB |
+| Training time | 30 mins |
+| Final export | merged, quantised to GGUF Q4_K_M (808 MB), served CPU-side |
+| Model file | GitHub release: https://github.com/CapsuleFlyer/idea-validator/releases/tag/v1.0-scorer-lora (weights are not in git) |
 
-## 3. Quantise and publish (do not commit weights)
-Commands are at the bottom of `train_lora.py` (llama.cpp `convert_hf_to_gguf.py`, then `llama-quantize ... Q4_K_M`). Attach the
-`.gguf` to a **GitHub release** and put the link here: _TODO_.
+## Loss curve
 
-## 4. Load the model into the cluster and serve it
-The model-server pod cannot download anything (NetworkPolicy: only the tool layer reaches the internet), so copy the file in:
-```bash
-kubectl apply -k k8s/overlays/dev                       # creates the model-store PVC; model-server starts at 0 replicas
-kubectl -n idea-validator run loader --image=busybox:1.36 --restart=Never --overrides='{"spec":{"containers":[{"name":"loader","image":"busybox:1.36","command":["sleep","3600"],"volumeMounts":[{"name":"m","mountPath":"/models"}]}],"volumes":[{"name":"m","persistentVolumeClaim":{"claimName":"model-store"}}]}}'
-kubectl -n idea-validator cp scorer-lora-q4_k_m.gguf loader:/models/scorer-lora.gguf
-kubectl -n idea-validator delete pod loader
-kubectl -n idea-validator scale deploy/model-server --replicas=1
-# point the scorer at it (k8s/base/configmap.yaml): SCORER_PROVIDER: finetuned   SCORER_FALLBACK: hosted   then restart the scorer
-```
-The scorer chain is: fine-tuned model -> validate against the schema -> retry once -> hosted fallback (logged) -> abstain.
-Requests and limits in `k8s/base/model-server.yaml` are placeholders: measure with `kubectl top pod -l app=model-server` while
-scoring, then replace them and say so in the report.
+| Epoch | Train loss (last logged) | Validation loss |
+|---|---|---|
+| 1 | 0.896 | 0.729 |
+| 2 | 0.531 | **0.560** |
+| 3 | 0.426 | 0.550 |
+| 4 | 0.256 | 0.593 |
+| 5 | 0.184 | not logged |
 
-## 5. Evaluate (the comparison table the report needs)
-```bash
-cp jobs/finetune/systems.example.json jobs/finetune/systems.json      # edit URLs/models; ollama pull qwen2.5:1.5b for the base model
-python jobs/finetune/compare_models.py --test jobs/finetune/out/test_examples.jsonl --systems jobs/finetune/systems.json --out docs/finetune-comparison
-```
-Produces `docs/finetune-comparison.md`: MAE vs human score, share within 1 point, valid-JSON rate, share of real evidence ids,
-latency and cost per score, for base / fine-tuned / hosted, and the example where fine-tuning did **not** help (explain why in the report).
-The test rows are hand-checked and come from ideas the model never trained on. With few test rows the table is noisy: say so.
+Training loss keeps falling while validation loss bottoms out around epoch 2 to 3 and rises at epoch 4. That is mild overfitting on 216 rows. The final checkpoint (epoch 5) was used, with no best-checkpoint selection (`best_metric` is None). A rerun with 3 epochs, or `load_best_model_at_end`, is the obvious next step.
+
+## Known limits of this run
+- Fewer than the required 300 examples (276 in total) and 36 hand-checked rows, all by one reviewer. See `docs/finetune-comparison.md`.
+- The test set is only 36 rows (6 per dimension), so all numbers are noisy.
+- Not deployed to the cluster at the time of writing (`model-server` at 0 replicas, `SCORER_PROVIDER: stub`).

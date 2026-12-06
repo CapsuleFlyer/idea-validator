@@ -16,3 +16,7 @@ eval/results/
 k8s/**/secret.yaml
 .venv/
 .venv/
+*.log
+*:Zone.Identifier
+models/
+*.gguf
