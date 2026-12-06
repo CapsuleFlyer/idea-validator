@@ -87,6 +87,9 @@ class OpenAICompatLLM:
         timeout: float = 30.0,
         max_retries: int = 2,
         retry_max_wait: float = 8.0,
+        max_concurrency: int = 0,
+        reasoning_effort: str = "",
+        max_tokens: int = 0,
         usd_per_mtok_in: float = 0.0,
         usd_per_mtok_out: float = 0.0,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -102,6 +105,12 @@ class OpenAICompatLLM:
         self._in, self._out = usd_per_mtok_in, usd_per_mtok_out
         self._transport = transport
         self._sleep = sleep
+        self.reasoning_effort = reasoning_effort
+        self.max_tokens = max_tokens
+        # 0 = unlimited. A free hosted tier rate-limits bursts (429), so the scorer can cap in-flight calls.
+        import asyncio
+
+        self._gate = asyncio.Semaphore(max_concurrency) if max_concurrency > 0 else None
 
     async def _wait(self, seconds: float) -> None:
         if self._sleep is not None:
@@ -112,6 +121,12 @@ class OpenAICompatLLM:
         await asyncio.sleep(seconds)
 
     async def complete_json(self, system: str, user: str, *, temperature: float = 0.0) -> LLMResult:
+        if self._gate is None:
+            return await self._complete_json(system, user, temperature=temperature)
+        async with self._gate:
+            return await self._complete_json(system, user, temperature=temperature)
+
+    async def _complete_json(self, system: str, user: str, *, temperature: float = 0.0) -> LLMResult:
         if not self.base_url:
             raise LLMError("LLM base URL is not set")
         headers = {"Authorization": f"Bearer {self._key}"} if self._key else {}
@@ -121,6 +136,10 @@ class OpenAICompatLLM:
             "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
+        if self.max_tokens:                # a hosted tier counts the allowed reply size against its per-minute token cap
+            payload["max_tokens"] = self.max_tokens
+        if self.reasoning_effort:          # e.g. "low": fewer hidden reasoning tokens per call (gpt-oss on Groq)
+            payload["reasoning_effort"] = self.reasoning_effort
         started = time.monotonic()
         attempt = 0
         while True:
@@ -140,8 +159,13 @@ class OpenAICompatLLM:
                     await self._wait(delay)
                     attempt += 1
                     continue
+                try:                       # the provider's own explanation (never the request, so never the key)
+                    detail = str(exc.response.json().get("error", {}).get("message", ""))[:200]
+                except Exception:
+                    detail = ""
                 raise LLMError(f"{self.name} call failed: HTTP {status}"
-                               f"{f' after {attempt} retries' if attempt else ''}") from exc
+                               f"{f' after {attempt} retries' if attempt else ''}"
+                               f"{f': {detail}' if detail else ''}") from exc
             except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
                 raise LLMError(f"{self.name} call failed: {type(exc).__name__}") from exc
         usage = body.get("usage") or {}

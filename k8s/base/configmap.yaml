@@ -38,6 +38,10 @@ data:
   DATA_DIR: /data
   SEED_FILE: ""
   VERDICT_CONFIG_PATH: /config/verdict.json
+  REDIS_URL: redis://redis:6379/0
+  RUBRIC_VERSION: r1
+  WEIGHTS_VERSION: w1
+  ENGINE_VERSION: m11@v1
   SCORER_PROVIDER: stub
   SCORER_FALLBACK: none
   ORCHESTRATOR_MODE: record

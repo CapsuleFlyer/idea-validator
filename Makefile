@@ -6,7 +6,7 @@ VENV ?= .venv
 .PHONY: venv test lint up down images seed-cards kind-up deploy status undo
 venv:        ## create a venv with every service's dependencies
 	python3 -m venv $(VENV) && $(VENV)/bin/pip install -q -e libs/common pytest pytest-asyncio ruff mypy \
-	  uvicorn pydantic-settings PyYAML chromadb-client==1.0.12 posthog==5.4.0
+	  uvicorn pydantic-settings PyYAML sqlalchemy alembic redis chromadb-client==1.0.12 posthog==5.4.0
 test:        ## all unit + end-to-end tests (no Docker, no network, no model)
 	PATH=$(abspath $(VENV))/bin:$$PATH ./scripts/test_all.sh
 lint:

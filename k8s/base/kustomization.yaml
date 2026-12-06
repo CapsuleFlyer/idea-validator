@@ -16,6 +16,8 @@ resources:
 - networkpolicy.yaml
 - orchestrator.yaml
 - pvcs.yaml
+- postgres.yaml
+- redis.yaml
 - scorer.yaml
 - toolgate.yaml
 - ui.yaml

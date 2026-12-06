@@ -65,3 +65,14 @@ async def test_http():
         assert (await c.post("/check", json=body)).json()["supported"] == 1
         assert (await c.post("/rail/input", json={"text": "short"})).json()["ok"] is False
         assert (await c.post("/approval", json={"estimated_cost_usd": 1, "spent_usd": 0, "budget_usd": 0.5})).json()["needs_approval"]
+
+
+async def test_challenge_over_http():
+    """Regression: /challenge once answered 400 to every request (its body class was defined inside create_app)."""
+    async with AsyncClient(transport=ASGITransport(app=create_app()), base_url="http://t") as c:
+        ok = {"claim": {"text": "Anki cannot import slide decks", "evidence_ids": ["card_2#c0"]},
+              "evidence": [e.model_dump() for e in E]}
+        r = await c.post("/challenge", json=ok)
+        assert r.status_code == 200 and r.json()["outcome"] == "defended"
+        bad = {**ok, "claim": {"text": "Everyone loves it", "evidence_ids": ["nope"]}}
+        assert (await c.post("/challenge", json=bad)).json()["outcome"] == "removed"

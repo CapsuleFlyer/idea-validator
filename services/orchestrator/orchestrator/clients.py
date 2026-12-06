@@ -8,6 +8,7 @@ replay: responses come ONLY from those recordings: no network, no model, no cost
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any
 
 import httpx
@@ -24,10 +25,11 @@ class ServiceError(Exception):
 
 class Services:
     def __init__(self, urls: dict[str, str], *, transports: dict[str, httpx.AsyncBaseTransport] | None = None,
-                 timeout: float = 60.0, mode: str = "live", agentops_url: str = "",
+                 timeout: float | None = None, mode: str = "live", agentops_url: str = "",
                  recordings: dict[str, Any] | None = None) -> None:
         self.urls = {k: v.rstrip("/") for k, v in urls.items()}
         self.transports = transports or {}
+        timeout = timeout if timeout is not None else float(os.environ.get("SERVICE_TIMEOUT_SECONDS", "60"))
         self.timeout, self.mode = timeout, mode
         self.agentops_url = agentops_url.rstrip("/")
         self.recordings = recordings or {}

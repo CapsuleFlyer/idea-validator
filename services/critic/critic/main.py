@@ -17,16 +17,20 @@ from .logic import (
 )
 
 
+class Challenge(BaseModel):
+    """Module level on purpose: with `from __future__ import annotations` FastAPI cannot resolve a class
+    defined inside create_app(), and would read the body as a missing query parameter (HTTP 400)."""
+
+    claim: Claim
+    evidence: list[EvidenceItem]
+
+
 def create_app():
     app = create_service_app("critic", ready=lambda: {"rules": "ok"})
 
     @app.post("/check", response_model=CheckResponse)
     async def check(req: CheckRequest):
         return logic.check(req)
-
-    class Challenge(BaseModel):
-        claim: Claim
-        evidence: list[EvidenceItem]
 
     @app.post("/challenge", response_model=ChallengeResponse)
     async def challenge(req: Challenge):
