@@ -36,7 +36,7 @@ services:
     image: idea-validator/kb:dev
     environment:
       - DATA_DIR=/data
-      - SEED_FILE=/app/data/seed_cards.jsonl
+      - SEED_FILE=/app/data/cards_snapshot.jsonl
     volumes:
       - kbdata:/data
     healthcheck:
@@ -50,6 +50,10 @@ services:
     environment:
       - SCORER_URL=http://scorer:8000
       - KB_URL=http://kb:8000
+      - IDEATION_PROVIDER=${IDEATION_PROVIDER:-rules}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - HOSTED_URL=${HOSTED_URL:-https://api.groq.com/openai/v1}
+      - HOSTED_MODEL=${HOSTED_MODEL:-openai/gpt-oss-20b}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
       interval: 10s

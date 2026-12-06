@@ -160,25 +160,71 @@ class ValidateWorkflow:
 
 
 class DiscoverWorkflow:
-    """Discover: niches -> Ideator -> (Skeptic -> Critic) -> Validate survivors -> ranked list.
-    The debate loop runs up to `max_rounds`; an idea whose objections the critic ACCEPTS in
-    every round it appears... is not dropped by this first version, only penalised through
-    Validate's challenge step. TODO(team): drop ideas defeated with evidence (description M8)."""
+    """Discover (description 3.1): niches -> [Ideator -> Skeptic -> Critic] x up to `max_rounds`
+    -> Validate the survivors -> ranked list.
+
+    An idea is DEFEATED, and dropped, when the critic accepts at least `drop_at` evidence-backed
+    objections against it that bear on a scored dimension (see OBJECTION_TARGET). Each round asks the ideator for replacements from gaps not used yet,
+    until there are `max_ideas` survivors, the gaps run out or the rounds are spent. Dropped ideas
+    are returned with their objections so the card can say why."""
 
     def __init__(self, services: Services, tracer: Tracer, budget: Budget | None = None, emit: Emit = _noop,
-                 max_ideas: int = 3) -> None:
-        self.svc, self.tracer, self.budget, self.emit, self.max_ideas = services, tracer, budget or Budget(max_calls=120), emit, max_ideas
+                 max_ideas: int = 3, max_rounds: int = 3, drop_at: int = 2) -> None:
+        self.svc, self.tracer, self.budget, self.emit = services, tracer, budget or Budget(max_calls=120), emit
+        self.max_ideas, self.max_rounds, self.drop_at = max_ideas, max_rounds, drop_at
+
+    async def _call(self, agent: str, service: str, path: str, payload: dict) -> dict:
+        self.budget.spend()
+        await self.emit("tool_call", f"{agent}: {service}{path}", {"agent": agent})
+        async with self.tracer.step(agent, "tool_call", tool=f"{service}{path}", input=str(payload)[:500]) as step:
+            out = await self.svc.post(service, path, payload, run_id=self.tracer.run_id)
+            step.output = str(out)[:500]
+            return out
+
+    async def _debate(self, cand: dict[str, Any]) -> list[dict[str, Any]]:
+        """Skeptic objects, critic keeps only the evidence-backed ones. Returns the accepted ones."""
+        idea = cand["idea"]
+        found = await self._call("evidence", "kb", "/search", {
+            "query": f"{idea['title']} {idea['description']}"[:480], "k": 10,
+            **({"niche": idea["niche"]} if idea.get("niche") else {})})
+        sk = await self._call("skeptic", "agents", "/skeptic", {"idea": idea, "evidence": found["items"]})
+        if not sk["objections"]:
+            return []
+        chk = await self._call("critic", "critic", "/check", {"claims": sk["objections"], "evidence": found["items"]})
+        # only an objection that maps to a scored dimension can defeat an idea: a bare quote lowers nothing
+        return [r for r in chk["results"] if r["supported"] and target_dimension(r["text"])]
 
     async def run(self, profile: StudentProfile, niche: str | None = None) -> dict[str, Any]:
         await self.emit("agent", "analysing niches", {})
         self.budget.spend()
         niches = await self.svc.post("agents", "/niches", {}, run_id=self.tracer.run_id)
-        gaps = [g for g in niches["gaps"] if not niche or g["niche"] == niche]
-        self.budget.spend()
-        cands = (await self.svc.post("agents", "/ideate", {"profile": profile.model_dump(mode="json"), "gaps": gaps,
-                                                          "limit": self.max_ideas}, run_id=self.tracer.run_id))["candidates"]
+        remaining = [g for g in niches["gaps"] if not niche or g["niche"] == niche]
+        survivors: list[dict[str, Any]] = []
+        dropped: list[dict[str, Any]] = []
+        rounds, engine = 0, "rules"
+        for rnd in range(1, self.max_rounds + 1):
+            if not remaining or len(survivors) >= self.max_ideas:
+                break
+            await self.emit("agent", f"debate round {rnd}: ideator proposes, skeptic objects", {"round": rnd})
+            got = await self._call("ideator", "agents", "/ideate", {
+                "profile": profile.model_dump(mode="json"), "gaps": remaining,
+                "limit": self.max_ideas - len(survivors)})
+            cands, engine = got["candidates"], got.get("engine", engine)
+            if not cands:
+                break
+            rounds = rnd
+            used = {tuple(c["gap_evidence_ids"]) for c in cands}
+            remaining = [g for g in remaining if tuple(g["evidence_ids"]) not in used]
+            for c in cands:
+                accepted = await self._debate(c)
+                if len(accepted) >= self.drop_at:
+                    dropped.append({"idea": c["idea"], "round": rnd, "objections": accepted})
+                    await self.emit("status", f"dropped '{c['idea']['title']}': {len(accepted)} evidence-backed objections",
+                                    {"round": rnd})
+                else:
+                    survivors.append({**c, "objections_accepted": len(accepted)})
         ranked = []
-        for c in cands:
+        for c in survivors:
             wf = ValidateWorkflow(self.svc, self.tracer, self.budget, self.emit)
             res = await wf.run(IdeaIn.model_validate(c["idea"]), profile)
             ranked.append({"idea": c["idea"], "niche": c["niche"], "gap_evidence_ids": c["gap_evidence_ids"],
@@ -186,7 +232,8 @@ class DiscoverWorkflow:
                            "stability": res.verdict["stability"], "reason": res.verdict["reason"]})
         order = {"GO": 0, "PIVOT": 1, "NO-GO": 2, "INSUFFICIENT_EVIDENCE": 3}
         ranked.sort(key=lambda r: (order[r["verdict"]], -r["score"]))
-        return {"niches": niches["niches"], "ideas": ranked}
+        return {"niches": niches["niches"], "ideas": ranked, "dropped": dropped,
+                "debate": {"rounds": rounds, "engine": engine, "drop_at": self.drop_at}}
 
 
 def event(run_id: str, seq: int, type_: str, message: str, data: dict[str, Any] | None = None) -> RunEvent:

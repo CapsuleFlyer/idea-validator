@@ -44,6 +44,7 @@ data:
   ENGINE_VERSION: m11@v1
   SCORER_PROVIDER: stub
   SCORER_FALLBACK: none
+  IDEATION_PROVIDER: rules          # rules | hosted (hosted also needs LLM_API_KEY and the egress policy, ADR 0005)
   ORCHESTRATOR_MODE: record
   BUDGET_MAX_CALLS: '40'
   BUDGET_MAX_COST_USD: '0.25'

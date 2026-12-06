@@ -1,5 +1,5 @@
 # OPT-IN (not in kustomization.yaml). Implements option (1) of docs/decisions/0005-hosted-llm-egress.md:
-# lets ONLY the scorer pods reach a hosted model API over HTTPS. Every other pod (gateway, kb, ...) stays blocked, so the
+# lets ONLY the scorer and agents pods (the two that call a hosted model) reach it over HTTPS. Every other pod (gateway, kb, ...) stays blocked, so the
 # NetworkPolicy screenshot still shows a normal pod failing. Apply it only if you decide to use the hosted model in the cluster:
 #   kubectl apply -f k8s/optional-scorer-egress.yaml
 apiVersion: networking.k8s.io/v1
@@ -9,8 +9,10 @@ metadata:
   namespace: idea-validator
 spec:
   podSelector:
-    matchLabels:
-      app: scorer
+    matchExpressions:
+    - key: app
+      operator: In
+      values: [scorer, agents]
   policyTypes:
   - Egress
   egress:

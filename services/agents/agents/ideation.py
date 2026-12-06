@@ -39,6 +39,15 @@ def ideate(profile: StudentProfile, gaps: list[dict], niche: str | None = None, 
     return out
 
 
+OLD_BEFORE = "2024-01-01"
+
+
+def all_evidence_old(evidence: list[EvidenceItem]) -> bool:
+    """True only when EVERY item is dated and older than OLD_BEFORE. One recent or undated item
+    means we cannot honestly say the demand signal is old."""
+    return bool(evidence) and all(e.published_at and e.published_at < OLD_BEFORE for e in evidence)
+
+
 def skeptic(idea: IdeaIn, evidence: list[EvidenceItem]) -> list[Claim]:
     """Argue the opposite, using only evidence we hold. Each objection cites ids; the critic
     (M12) keeps it only if the cited quotes really support it."""
@@ -48,9 +57,9 @@ def skeptic(idea: IdeaIn, evidence: list[EvidenceItem]) -> list[Claim]:
         top = max(comps, key=lambda e: e.funding_usd or 0)
         objections.append(Claim(text=f"{top.name} already exists in this space: {top.quote}",
                                 evidence_ids=[top.evidence_id]))
-    old = [e for e in evidence if (e.published_at or "9999") < "2024-01-01"]
-    if old:
-        objections.append(Claim(text=f"The only demand signal is old: {old[0].quote}", evidence_ids=[old[0].evidence_id]))
+    if all_evidence_old(evidence):
+        old = min(evidence, key=lambda e: e.published_at or "")
+        objections.append(Claim(text=f"The only demand signal is old: {old.quote}", evidence_ids=[old.evidence_id]))
     if len({e.source for e in evidence}) < 2 and evidence:
         objections.append(Claim(text=f"Only one platform mentions this: {evidence[0].quote}",
                                 evidence_ids=[evidence[0].evidence_id]))

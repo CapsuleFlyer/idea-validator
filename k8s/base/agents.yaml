@@ -34,6 +34,13 @@ spec:
         envFrom:
         - configMapRef:
             name: idv-config
+        env:
+        - name: LLM_API_KEY            # only this one key, not the JWT secret or the database password
+          valueFrom:
+            secretKeyRef:
+              name: idv-secrets
+              key: LLM_API_KEY
+              optional: true
         readinessProbe:
           httpGet:
             path: /ready
