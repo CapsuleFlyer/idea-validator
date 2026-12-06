@@ -10,6 +10,7 @@ the judgment. The orchestrator runs the four scorers in parallel.
 
 from __future__ import annotations
 
+import os
 from typing import Protocol
 
 import httpx
@@ -33,7 +34,8 @@ class ScorerClient(Protocol):
 
 
 class HttpScorerClient:
-    def __init__(self, base_url: str, timeout: float = 60.0, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(self, base_url: str, timeout: float | None = None, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        timeout = timeout if timeout is not None else float(os.environ.get("SCORER_TIMEOUT_SECONDS", "60"))
         self.base_url, self.timeout, self._transport = base_url.rstrip("/"), timeout, transport
 
     async def score(self, req: ScoreRequest) -> DimensionScore:

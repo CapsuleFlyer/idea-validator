@@ -94,6 +94,23 @@ class ScoringService:
                               features=req.features, reason=why, rubric_version=rubric.id,
                               model=model, abstained=True)
 
+    @staticmethod
+    def _resolve_ids(cited: list[str], req: ScoreRequest) -> list[str]:
+        """Models often cite the card id (gh_123) instead of the chunk id (gh_123#0) they were shown.
+        That still points at a real item of THIS evidence list, so map it to that item. An id that
+        matches nothing is left alone and fails the check: we never invent evidence."""
+        known = {e.evidence_id for e in req.evidence}
+        by_card: dict[str, str] = {}
+        for e in req.evidence:
+            by_card.setdefault(e.card_id, e.evidence_id)
+        out: list[str] = []
+        for raw_id in cited:
+            i = raw_id.strip().strip("[]")
+            i = i if i in known else by_card.get(i, i)
+            if i not in out:
+                out.append(i)
+        return out
+
     def _valid(self, raw: RawScore, req: ScoreRequest) -> str | None:
         """None when the output is acceptable, else why it is not."""
         known = {e.evidence_id for e in req.evidence}
@@ -121,6 +138,7 @@ class ScoringService:
                 LLM_TOKENS.labels("scorer", "in").inc(usage.tokens_in)
                 LLM_TOKENS.labels("scorer", "out").inc(usage.tokens_out)
                 LLM_COST.labels("scorer").inc(usage.cost_usd)
+            raw = raw.model_copy(update={"evidence_ids": self._resolve_ids(raw.evidence_ids, req)})
             problem = self._valid(raw, req)
             if problem is None:
                 return raw, ""

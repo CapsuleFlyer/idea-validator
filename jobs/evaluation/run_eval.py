@@ -21,7 +21,7 @@ import httpx
 from evalmetrics import CLASSES, confusion, summarise  # noqa: E402,F401  (re-exported for tests)
 
 
-def run_one_full(client: httpx.Client, base: str, item: dict, timeout: float = 120) -> dict:
+def run_one_full(client: httpx.Client, base: str, item: dict, timeout: float = 900) -> dict:
     run_id = f"eval_{item['id']}_{int(time.time())}"
     body = {"run_id": run_id, "kind": "validate", "profile": item["profile"],
             "idea": {"title": item["title"], "description": item["description"], "niche": item.get("niche")}}
@@ -37,7 +37,7 @@ def run_one_full(client: httpx.Client, base: str, item: dict, timeout: float = 1
     raise TimeoutError(item["id"])
 
 
-def run_one(client: httpx.Client, base: str, item: dict, timeout: float = 120) -> str:
+def run_one(client: httpx.Client, base: str, item: dict, timeout: float = 900) -> str:
     return run_one_full(client, base, item, timeout)["verdict"]["verdict"]
 
 

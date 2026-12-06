@@ -87,6 +87,7 @@ class OpenAICompatLLM:
         timeout: float = 30.0,
         max_retries: int = 2,
         retry_max_wait: float = 8.0,
+        max_concurrency: int = 0,
         usd_per_mtok_in: float = 0.0,
         usd_per_mtok_out: float = 0.0,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -102,6 +103,10 @@ class OpenAICompatLLM:
         self._in, self._out = usd_per_mtok_in, usd_per_mtok_out
         self._transport = transport
         self._sleep = sleep
+        # 0 = unlimited. A free hosted tier rate-limits bursts (429), so the scorer can cap in-flight calls.
+        import asyncio
+
+        self._gate = asyncio.Semaphore(max_concurrency) if max_concurrency > 0 else None
 
     async def _wait(self, seconds: float) -> None:
         if self._sleep is not None:
@@ -112,6 +117,12 @@ class OpenAICompatLLM:
         await asyncio.sleep(seconds)
 
     async def complete_json(self, system: str, user: str, *, temperature: float = 0.0) -> LLMResult:
+        if self._gate is None:
+            return await self._complete_json(system, user, temperature=temperature)
+        async with self._gate:
+            return await self._complete_json(system, user, temperature=temperature)
+
+    async def _complete_json(self, system: str, user: str, *, temperature: float = 0.0) -> LLMResult:
         if not self.base_url:
             raise LLMError("LLM base URL is not set")
         headers = {"Authorization": f"Bearer {self._key}"} if self._key else {}

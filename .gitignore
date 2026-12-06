@@ -14,3 +14,5 @@ jobs/finetune/out/
 eval/results/
 # real cluster secrets
 k8s/**/secret.yaml
+.venv/
+.venv/
