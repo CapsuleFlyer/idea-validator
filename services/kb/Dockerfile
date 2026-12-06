@@ -14,6 +14,7 @@ ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY services/kb/kb ./kb
 COPY services/kb/data/ /app/data/
+RUN mkdir -p /data && chown 1000:1000 /data
 USER 1000
 EXPOSE 8000
 CMD ["uvicorn", "kb.main:app", "--host", "0.0.0.0", "--port", "8000"]
