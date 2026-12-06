@@ -1,12 +1,11 @@
 """M4 Scout agents: bring new data in. They NEVER touch the internet themselves: every fetch
 goes through the tool layer (toolgate, M5), and cards go to the knowledge base (kb /ingest).
 
-Sources so far: hackernews (official Firebase API). TODO(team): github (REST search),
-reddit (OAuth, needs a key), producthunt (GraphQL, needs a key): the description needs >= 3
-sources and >= 1,500 cards. Add each as another `*_cards` function with the same shape.
+Sources: hackernews (Firebase API), github (REST search), devto (Forem API): three official, keyless
+APIs. reddit and producthunt need OAuth keys and are skipped (see sources.skip_reason).
 
 Run on a schedule (k8s/base/cronjobs.yaml) or on demand:
-    python -m scouts.run --source hn --limit 100 --toolgate http://toolgate:8000 --kb http://kb:8000
+    python -m scouts.run --source hn|github|devto|all --limit 100 --toolgate http://toolgate:8000 --kb http://kb:8000
 """
 
 from __future__ import annotations
@@ -23,19 +22,13 @@ import httpx
 from idv_common.logjson import configure_logging
 from idv_common.schemas import IdeaCard
 
+from .niche import niche_of  # noqa: F401  (re-exported)
+from .sources import SourceReport, devto_cards, github_cards, skip_reason
+
 log = logging.getLogger("scouts")
 Fetch = Callable[[str], Awaitable[dict[str, Any]]]
 HN = "https://hacker-news.firebaseio.com/v0"
 KEYWORDS = re.compile(r"\b(show hn|ask hn|launch|built|tool|app|startup|alternative|wish|looking for)\b", re.IGNORECASE)
-
-
-def niche_of(text: str) -> list[str]:
-    t = text.lower()
-    rules = {"education": ("student", "flashcard", "course", "learn", "anki"), "devtools": ("cli", "api", "debug", "logs", "devops", "kubernetes"),
-             "health": ("health", "medical", "patient", "symptom"), "finance": ("payment", "invoice", "bank", "budget"),
-             "accessibility": ("accessib", "screen reader", "a11y"), "climate": ("carbon", "climate", "energy")}
-    tags = [n for n, words in rules.items() if any(w in t for w in words)]
-    return tags or ["general"]
 
 
 def hn_item_to_card(item: dict[str, Any]) -> IdeaCard | None:
@@ -84,20 +77,43 @@ async def ingest(kb: str, cards: list[IdeaCard], source: str, transport: httpx.A
         return r.json()
 
 
+SOURCES = {"hn": "hackernews", "github": "github", "devto": "devto"}
+
+
+async def run_source(name: str, fetch: Fetch, limit: int) -> tuple[list[IdeaCard], SourceReport]:
+    if reason := skip_reason(name):
+        return [], SourceReport(name, skipped_reason=reason)
+    if name == "hn":
+        cards: list[IdeaCard] = []
+        for kind in ("showstories", "askstories", "beststories"):
+            cards += await hn_cards(fetch, limit, kind)
+        return cards, SourceReport("hn", cards=len(cards))
+    if name == "github":
+        return await github_cards(fetch, pages=max(1, limit // 100))
+    if name == "devto":
+        return await devto_cards(fetch, pages=max(1, limit // 100))
+    return [], SourceReport(name, skipped_reason="unknown source")
+
+
 async def main_async(args: argparse.Namespace) -> int:
-    if args.source != "hn":
-        log.error("source not implemented yet", extra={"source": args.source})
-        return 2
-    cards = await hn_cards(toolgate_fetch(args.toolgate), args.limit)
-    run = await ingest(args.kb, cards, "hackernews")
-    log.info("ingestion run", extra={k: v for k, v in run.items() if k != "dropped_detail"})
-    return 0
+    names = ["hn", "github", "devto"] if args.source == "all" else [args.source]
+    status = 0
+    for name in names:
+        cards, rep = await run_source(name, toolgate_fetch(args.toolgate), args.limit)
+        if rep.skipped_reason:
+            log.warning("source skipped", extra={"source": name, "reason": rep.skipped_reason})
+            status = status or (2 if args.source == name else 0)
+            continue
+        run = await ingest(args.kb, cards, SOURCES.get(name, name))
+        log.info("ingestion run", extra={**{k: v for k, v in run.items() if k != "dropped_detail"},
+                                         "failures": rep.failures, "aborted": rep.aborted})
+    return status
 
 
 def cli(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source", default="hn")
-    ap.add_argument("--limit", type=int, default=50)
+    ap.add_argument("--limit", type=int, default=50, help="hn: items per list; github/devto: ~cards per query (100 = 1 page)")
     ap.add_argument("--toolgate", default="http://toolgate:8000")
     ap.add_argument("--kb", default="http://kb:8000")
     configure_logging("INFO", "scouts")

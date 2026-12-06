@@ -1,0 +1,7 @@
+[
+ {"type_of": "article", "id": 800001, "title": "Show DEV: a flashcard maker for slides", "description": "I built a small tool because making flashcards by hand takes forever.",
+  "url": "https://dev.to/fixture-user/show-dev-a-flashcard-maker-for-slides-abcd", "published_at": "2026-04-03T09:12:00Z", "tag_list": ["showdev", "education"]},
+ {"type_of": "article", "id": 800002, "title": "Tiny", "description": "", "url": "https://dev.to/fixture-user/tiny-1", "published_at": "2026-04-04T09:12:00Z", "tag_list": "misc"},
+ {"type_of": "article", "id": 800003, "title": "Why invoices for freelancers are still painful", "description": "Notes on payment reminders.",
+  "url": "https://dev.to/fixture-user/invoices-2", "published_at": "2026-05-01T09:12:00Z", "tag_list": "startup, finance"}
+]

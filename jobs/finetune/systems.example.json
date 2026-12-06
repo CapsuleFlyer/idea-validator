@@ -1,0 +1,6 @@
+[
+  {"name": "base", "url": "http://localhost:11434/v1", "model": "qwen2.5:1.5b", "anchors": true},
+  {"name": "finetuned", "url": "http://localhost:8080/v1", "model": "scorer-lora", "anchors": false},
+  {"name": "hosted", "url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-20b", "key_env": "LLM_API_KEY", "anchors": true,
+   "usd_per_mtok_in": 0.0, "usd_per_mtok_out": 0.0}
+]

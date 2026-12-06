@@ -8,9 +8,9 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
     # Official APIs first (Guide section 5). Anything not listed here is refused.
-    allow_domains: str = "hacker-news.firebaseio.com,api.github.com,oauth.reddit.com,api.producthunt.com"
+    allow_domains: str = "hacker-news.firebaseio.com,api.github.com,dev.to,oauth.reddit.com,api.producthunt.com"
     # Official JSON APIs publish no robots.txt for API use; every OTHER allowed domain is checked.
-    robots_exempt: str = "hacker-news.firebaseio.com,api.github.com,oauth.reddit.com,api.producthunt.com"
+    robots_exempt: str = "hacker-news.firebaseio.com,api.github.com,dev.to,oauth.reddit.com,api.producthunt.com"
     user_agent: str = "IdeaValidatorBot/0.1 (university course project; contact: set-in-configmap)"
     min_interval_seconds: float = 1.0       # per-domain rate limit
     max_wait_seconds: float = 5.0           # longer than this and we refuse rather than sleep

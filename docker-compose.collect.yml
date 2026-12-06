@@ -1,0 +1,37 @@
+# Collect REAL cards on your own machine (it needs internet; the scouts still go through toolgate only).
+#   docker compose -f docker-compose.yml -f docker-compose.collect.yml up -d --build kb toolgate
+#   docker compose -f docker-compose.yml -f docker-compose.collect.yml run --rm scouts --source all --limit 300
+#   scripts/collect_cards.sh report        # progress against the 1,500-card / 3-source requirement
+# Optional, for the hybrid (vector + keyword) search measured in eval/retrieval:
+#   docker compose -f docker-compose.yml -f docker-compose.collect.yml --profile hybrid up -d chroma ollama
+#   docker compose ... exec ollama ollama pull nomic-embed-text      then restart kb with VECTOR_BACKEND=chroma
+services:
+  kb:
+    environment:
+      - DATA_DIR=/data
+      - SEED_FILE=                # no synthetic seed cards: the database must hold real cards only
+      - VECTOR_BACKEND=${VECTOR_BACKEND:-none}
+      - CHROMA_HOST=chroma
+      - OLLAMA_URL=http://ollama:11434
+    ports: ["8001:8000"]
+  toolgate:
+    environment:
+      - USER_AGENT=IdeaValidatorBot/0.1 (university course project; contact: ${CONTACT_EMAIL:?set CONTACT_EMAIL in .env})
+      - MIN_INTERVAL_SECONDS=1.0
+  scouts:
+    build: { context: ., dockerfile: services/scouts/Dockerfile }
+    image: idea-validator/scouts:dev
+    profiles: [collect]
+    depends_on: [kb, toolgate]
+    entrypoint: ["python", "-m", "scouts.run", "--toolgate", "http://toolgate:8000", "--kb", "http://kb:8000"]
+  chroma:
+    image: chromadb/chroma:1.0.12
+    profiles: [hybrid]
+    volumes: [chroma:/data]
+  ollama:
+    image: ollama/ollama:0.5.7
+    profiles: [hybrid]
+    volumes: [ollama:/root/.ollama]
+volumes:
+  chroma: {}
+  ollama: {}

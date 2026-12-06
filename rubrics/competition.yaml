@@ -10,7 +10,29 @@ anchors:
   0: "A dominant incumbent offers the same core features for the same user for free."
 features: [n_competitors, max_funding_usd, max_similarity, niche_saturation]
 output_schema: score, confidence, evidence_ids, reason
+# One worked example per level (illustrative, written by the team; the ids are not real cards). The prompt uses the anchors only.
 examples:
-  - input: "IDEA: ... EVIDENCE: 2 seed-stage launches in this niche, last updated 2024."
-    expected: {score: 4, evidence_ids: ["<the two cards>"]}
-# TODO(team): one worked example for every level 0-5.
+  - level: 5
+    input: "IDEA: hive inspection log for beekeepers. EVIDENCE: [c1#c0] a spreadsheet template and a general farming notebook app (adjacent tools, not hive-specific)."
+    expected: {score: 5, evidence_ids: ["c1#c0"]}
+    reason: "Only adjacent tools exist; no direct competitor in the evidence."
+  - level: 4
+    input: "IDEA: PR checklist generator. EVIDENCE: [c1#c0] a small GitHub Action last updated in 2023 with 40 stars; [c2#c0] an abandoned prototype."
+    expected: {score: 4, evidence_ids: ["c1#c0", "c2#c0"]}
+    reason: "Two small or stale direct competitors."
+  - level: 3
+    input: "IDEA: changelog bot. EVIDENCE: [c1#c0] three similar actions, none with more than a few hundred stars; [c2#c0] one funded tool that needs a paid plan for private repos."
+    expected: {score: 3, evidence_ids: ["c1#c0", "c2#c0"]}
+    reason: "Several competitors, none dominant; the strongest has a clear gap."
+  - level: 2
+    input: "IDEA: meeting notes summariser. EVIDENCE: [c1#c0] seed-funded product, active releases; [c2#c0] another with 1.5M USD funding; [c3#c0] a third open-source one."
+    expected: {score: 2, evidence_ids: ["c1#c0", "c2#c0", "c3#c0"]}
+    reason: "A few established, funded and active competitors."
+  - level: 1
+    input: "IDEA: link shortener with analytics. EVIDENCE: [c1#c0] well-funded incumbent; [c2#c0] second funded product; [c3#c0] four free alternatives; saturation is high in this niche."
+    expected: {score: 1, evidence_ids: ["c1#c0", "c2#c0", "c3#c0"]}
+    reason: "Crowded niche with well-funded incumbents."
+  - level: 0
+    input: "IDEA: markdown notes app with search. EVIDENCE: [c1#c0] a dominant free app offering the same core features for the same students."
+    expected: {score: 0, evidence_ids: ["c1#c0"]}
+    reason: "A dominant incumbent already gives the same core features for free."

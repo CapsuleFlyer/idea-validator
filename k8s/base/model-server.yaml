@@ -1,0 +1,112 @@
+# M10: the fine-tuned scoring model (GGUF) served by llama.cpp's OpenAI-compatible server, in its own container.
+# The scorer (SCORER_PROVIDER=finetuned) calls http://model-server:8080/v1 and falls back to the hosted model on failure.
+# The weights are NOT in git or in the image: copy the GGUF onto the PVC (docs/finetune-settings.md, "Load the model").
+# NetworkPolicy: this pod is tier=backend, so it only talks inside the namespace (it cannot download anything itself).
+# TODO(team): pin the image to a tag you pulled and tested (`docker pull ghcr.io/ggml-org/llama.cpp:server`, then use its digest);
+#             set requests/limits from `kubectl top pod -l app=model-server` under load (these numbers are PLACEHOLDERS).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-store
+  namespace: idea-validator
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 4Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-server
+  namespace: idea-validator
+  labels:
+    app: model-server
+spec:
+  replicas: 0            # scale to 1 AFTER the GGUF is on the PVC: kubectl scale deploy/model-server --replicas=1 -n idea-validator
+  selector:
+    matchLabels:
+      app: model-server
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: model-server
+        tier: backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: model-server
+        image: ghcr.io/ggml-org/llama.cpp:server
+        imagePullPolicy: IfNotPresent
+        args:
+        - -m
+        - /models/scorer-lora.gguf
+        - --alias
+        - scorer-lora
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8080"
+        - -c
+        - "2048"
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 15
+          failureThreshold: 6
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: "2"
+            memory: 3Gi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - name: models
+          mountPath: /models
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: models
+        persistentVolumeClaim:
+          claimName: model-store
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-server
+  namespace: idea-validator
+spec:
+  selector:
+    app: model-server
+  ports:
+  - port: 8080
+    targetPort: 8080

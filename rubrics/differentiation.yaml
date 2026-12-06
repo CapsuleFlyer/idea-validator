@@ -10,7 +10,29 @@ anchors:
   0: "A renamed copy of an existing product."
 features: [max_similarity, gap_complaints, n_competitors]
 output_schema: score, confidence, evidence_ids, reason
+# One worked example per level (illustrative, written by the team; the ids are not real cards). The prompt uses the anchors only.
 examples:
-  - input: "IDEA: Notion clone for students. EVIDENCE: card for Notion with the same features."
-    expected: {score: 0, evidence_ids: ["<the Notion card>"]}
-# TODO(team): one worked example for every level 0-5.
+  - level: 5
+    input: "IDEA: slide-to-flashcards that keeps diagram labels. EVIDENCE: [g1#c0] complaint: 'existing exporters drop the diagrams'; [g2#c0] complaint: 'labels get lost'; [g3#c0] issue asking for diagram support."
+    expected: {score: 5, evidence_ids: ["g1#c0", "g2#c0", "g3#c0"]}
+    reason: "Several complaints name the same gap in current tools and the idea addresses it directly."
+  - level: 4
+    input: "IDEA: env doctor for student laptops. EVIDENCE: [g1#c0] complaint that existing doctors only support Linux; the idea targets Windows setups."
+    expected: {score: 4, evidence_ids: ["g1#c0"]}
+    reason: "One clear gap is named and the idea addresses it."
+  - level: 3
+    input: "IDEA: study-group matcher for one university course. EVIDENCE: [g1#c0] a general matching product for companies, not for courses."
+    expected: {score: 3, evidence_ids: ["g1#c0"]}
+    reason: "Different audience from the nearest product; enough to pass the Duplicate gate, no evidence of a user-facing gap."
+  - level: 2
+    input: "IDEA: to-do app with a student theme. EVIDENCE: [g1#c0] a popular to-do app with themes and tags."
+    expected: {score: 2, evidence_ids: ["g1#c0"]}
+    reason: "Only small differences (theme and price)."
+  - level: 1
+    input: "IDEA: flashcard app with spaced repetition. EVIDENCE: [g1#c0] a mature app with the same scheduling and the same decks."
+    expected: {score: 1, evidence_ids: ["g1#c0"]}
+    reason: "Nearly the same as an existing product."
+  - level: 0
+    input: "IDEA: a note app called 'NoteNest' with pages and databases. EVIDENCE: [g1#c0] the card for a product with exactly these features."
+    expected: {score: 0, evidence_ids: ["g1#c0"]}
+    reason: "A renamed copy of an existing product."
