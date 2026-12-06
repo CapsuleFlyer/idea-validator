@@ -77,11 +77,16 @@ def build_requests(cards: list[dict], per_dimension: int, seed: int, max_rounds:
     rng = random.Random(seed)
     pool = evidence_pool(cards)
     card_tokens = {c["id"]: tokens(f"{c['name']} {c.get('summary', '')} {c.get('problem', '')}") for c in cards}
+    # Real cards include junk (a repo called "ft"). Keep only cards that make a valid idea, and draw just as many
+    # as the rows we need: each chosen card is scored on all six dimensions, so N cards give N rows per dimension.
+    usable = [c for c in cards if len(c["name"].strip()) >= 3
+              and len(f"{c.get('summary', '')} {c.get('problem', '')}".strip()) >= 10]
+    chosen = rng.sample(usable, min(len(usable), per_dimension))
     out = []
     for _ in range(max_rounds):
         if len(out) >= per_dimension:
             break
-        for c in cards:
+        for c in chosen:
             idea = IdeaIn(title=c["name"][:120], description=f"{c.get('summary', '')} {c.get('problem', '')}".strip()[:4000]
                           or c["name"] + " idea", niche=(c.get("niche_tags") or [None])[0])
             ranked = sorted((o for o in cards if o["id"] != c["id"]),

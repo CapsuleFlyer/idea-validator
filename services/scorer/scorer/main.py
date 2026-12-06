@@ -19,6 +19,7 @@ def build_service(s: Settings) -> ScoringService:
                                            retry_max_wait=s.llm_retry_max_wait,
                                            max_concurrency=s.llm_max_concurrency,
                                            reasoning_effort=s.llm_reasoning_effort,
+                                           max_tokens=s.llm_max_tokens,
                                            usd_per_mtok_in=s.usd_per_mtok_in,
                                            usd_per_mtok_out=s.usd_per_mtok_out),
                            with_anchors=True, label="hosted")
