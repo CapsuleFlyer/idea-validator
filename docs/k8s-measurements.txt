@@ -1,0 +1,17 @@
+NAME                            CPU(cores)   MEMORY(bytes)   
+agentops-7f7ddd57c6-sj25l       4m           40Mi            
+agents-5d9cd6c847-768jj         5m           37Mi            
+critic-5f8fbb4b75-nr8px         4m           38Mi            
+gateway-75d79c4dcb-d2g2p        4m           69Mi            
+gateway-75d79c4dcb-j2xwr        4m           86Mi            
+kb-777579cdb5-pm4wn             4m           132Mi           
+orchestrator-5958dc8dc8-74267   4m           38Mi            
+postgres-0                      8m           22Mi            
+redis-59d7dd756-xn6j2           19m          4Mi             
+scorer-6fcbd5df8d-s5ljl         3m           41Mi            
+toolgate-588787946b-8g829       4m           40Mi            
+ui-9c74ffddb-zgk9f              1m           6Mi             
+verdict-689d79d5b9-7fmg5        4m           38Mi            
+verdict-689d79d5b9-smrrp        4m           38Mi            
+NAME      REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+gateway   Deployment/gateway   cpu: 8%/70%   2         5         2          74m
