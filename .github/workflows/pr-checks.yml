@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.image }}/Dockerfile -t idea-validator/${{ matrix.image }}:${{ github.sha }} .
-      - uses: aquasecurity/trivy-action@0.24.0
+      - uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: idea-validator/${{ matrix.image }}:${{ github.sha }}
           exit-code: "1"
