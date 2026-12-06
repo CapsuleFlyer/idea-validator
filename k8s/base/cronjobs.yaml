@@ -52,3 +52,113 @@ spec:
           volumes:
           - name: tmp
             emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-github
+  namespace: idea-validator
+spec:
+  schedule: 30 */12 * * *
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: scout
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+          containers:
+          - name: scout
+            image: idea-validator/scouts:dev
+            imagePullPolicy: IfNotPresent
+            args:
+            - --source
+            - github
+            - --limit
+            - '200'
+            - --toolgate
+            - http://toolgate:8000
+            - --kb
+            - http://kb:8000
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1000
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: true
+            resources:
+              requests:
+                cpu: 20m
+                memory: 64Mi
+              limits:
+                cpu: 200m
+                memory: 128Mi
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          volumes:
+          - name: tmp
+            emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-devto
+  namespace: idea-validator
+spec:
+  schedule: 15 */12 * * *
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: scout
+            tier: backend
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+          containers:
+          - name: scout
+            image: idea-validator/scouts:dev
+            imagePullPolicy: IfNotPresent
+            args:
+            - --source
+            - devto
+            - --limit
+            - '300'
+            - --toolgate
+            - http://toolgate:8000
+            - --kb
+            - http://kb:8000
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1000
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+              readOnlyRootFilesystem: true
+            resources:
+              requests:
+                cpu: 20m
+                memory: 64Mi
+              limits:
+                cpu: 200m
+                memory: 128Mi
+            volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          volumes:
+          - name: tmp
+            emptyDir: {}

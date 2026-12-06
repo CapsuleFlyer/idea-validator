@@ -10,7 +10,29 @@ anchors:
   0: "No learning value for the student's stated interests."
 features: [skill_gain, demo_value]
 output_schema: score, confidence, evidence_ids, reason
+# One worked example per level (illustrative, written by the team; the ids are not real cards). The prompt uses the anchors only.
 examples:
-  - input: "PROFILE: wants to learn Kubernetes. IDEA: multi-service app deployed on k8s."
-    expected: {score: 5, evidence_ids: ["<cards showing demand for the skill>"]}
-# TODO(team): one worked example for every level 0-5.
+  - level: 5
+    input: "PROFILE: wants Kubernetes and React, goal portfolio. IDEA: multi-service app with a React UI deployed on k8s. EVIDENCE: [l1#c0] job posts asking for both skills."
+    expected: {score: 5, evidence_ids: ["l1#c0"]}
+    reason: "Uses two target skills and ends in a deployable demo."
+  - level: 4
+    input: "PROFILE: wants to learn React. IDEA: alt-text checker with a React dashboard that can be demoed."
+    expected: {score: 4, evidence_ids: ["l1#c0"]}
+    reason: "One target skill and a demoable result."
+  - level: 3
+    input: "PROFILE: knows python, wants backend experience. IDEA: another REST API with CRUD for a small data set."
+    expected: {score: 3, evidence_ids: ["l1#c0"]}
+    reason: "Useful practice but little that is new or impressive."
+  - level: 2
+    input: "PROFILE: has built three Flask apps. IDEA: a fourth Flask app with login and a table."
+    expected: {score: 2, evidence_ids: ["l1#c0"]}
+    reason: "Mostly repeats skills the student already has."
+  - level: 1
+    input: "PROFILE: wants ML skills. IDEA: manually enter and clean a spreadsheet of recipe prices."
+    expected: {score: 1, evidence_ids: ["l1#c0"]}
+    reason: "Mostly data entry, almost no learning."
+  - level: 0
+    input: "PROFILE: interests are embedded systems. IDEA: a static brochure website."
+    expected: {score: 0, evidence_ids: ["l1#c0"]}
+    reason: "No learning value for the stated interests."

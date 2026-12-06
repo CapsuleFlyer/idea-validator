@@ -10,7 +10,29 @@ anchors:
   0: "Effort far exceeds the hours, or the compute class is not available."
 features: [effort_ratio, skill_overlap, compute_ok]
 output_schema: score, confidence, evidence_ids, reason
+# One worked example per level (illustrative, written by the team; the ids are not real cards). The prompt uses the anchors only.
 examples:
-  - input: "PROFILE: 10 h/week x 12 weeks, solo, python. IDEA: CLI that summarises PDFs. EVIDENCE: similar tools built in 2 weekends."
-    expected: {score: 5, evidence_ids: ["<the build reports>"]}
-# TODO(team): one worked example for every level 0-5.
+  - level: 5
+    input: "PROFILE: 10 h/week x 12 weeks, team 2 (240 h), python and react. IDEA: PR checklist action. EVIDENCE: [f1#c0] comparable action built in two weekends. Estimated effort 60 h (25%)."
+    expected: {score: 5, evidence_ids: ["f1#c0"]}
+    reason: "Effort is far below 60% of the hours and the skills are known."
+  - level: 4
+    input: "PROFILE: 8 h/week x 10 weeks, solo (80 h), python. IDEA: alt-text checker with a small web UI. Estimated effort 56 h (70%); one new skill (HTML parsing)."
+    expected: {score: 4, evidence_ids: ["f1#c0"]}
+    reason: "Effort is 60-80% of the hours and at most one skill is new."
+  - level: 3
+    input: "PROFILE: 10 h/week x 12 weeks, solo (120 h). IDEA: expense splitter with auth and a mobile layout. Estimated effort 108 h (90%); two new skills."
+    expected: {score: 3, evidence_ids: ["f1#c0"]}
+    reason: "Effort is 80-95% of the hours, or two skills are new."
+  - level: 2
+    input: "PROFILE: 6 h/week x 10 weeks, solo (60 h). IDEA: meeting-notes summariser needing a 7B model on a laptop. Effort 58 h (97%); compute is borderline."
+    expected: {score: 2, evidence_ids: ["f1#c0"]}
+    reason: "About all the hours are needed, and the compute is borderline."
+  - level: 1
+    input: "PROFILE: 5 h/week x 8 weeks, solo (40 h), python only. IDEA: chat app with a Kotlin Android client. Effort 46 h (115%); a core skill is missing."
+    expected: {score: 1, evidence_ids: ["f1#c0"]}
+    reason: "Effort exceeds the hours a little and a core skill is missing."
+  - level: 0
+    input: "PROFILE: 2 h/week x 4 weeks, solo (8 h). IDEA: multi-service marketplace with payments and video. Effort 300 h; the compute class is not available."
+    expected: {score: 0, evidence_ids: ["f1#c0"]}
+    reason: "Effort far exceeds the hours (gate fails: hours gap stated)."

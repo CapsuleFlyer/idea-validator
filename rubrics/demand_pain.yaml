@@ -10,9 +10,29 @@ anchors:
   0: "No evidence of the problem."
 features: [n_sources, n_platforms, complaint_count, trend_growth]
 output_schema: score, confidence, evidence_ids, reason
+# One worked example per level (illustrative, written by the team; the ids are not real cards). The prompt uses the anchors only.
 examples:
-  - input: "IDEA: automatic export of lecture slides to flashcards. EVIDENCE: 6 HN threads + 3 Reddit posts in 2026 asking for it."
-    expected: {score: 5, evidence_ids: ["<cite the threads>"]}
-  - input: "IDEA: ... EVIDENCE: one 2019 forum post."
-    expected: {score: 1, evidence_ids: ["<the post>"]}
-# TODO(team): one worked example for every level 0-5 (Guide section 10).
+  - level: 5
+    input: "IDEA: turn lecture slides into flashcards. EVIDENCE: [d1#c0] HN Ask thread (2026-09): 'I retype slides into Anki every week'; [d2#c0] Reddit r/GetStudying (2026-10): same complaint; [d3#c0] dev.to (2026-10): 'I built a script for this'; [d4#c0] GitHub issue (2026-11): slide export request; [d5#c0] HN Show (2026-11): another attempt. Mentions rose from 1 to 4 per month."
+    expected: {score: 5, evidence_ids: ["d1#c0", "d2#c0", "d3#c0", "d4#c0", "d5#c0"]}
+    reason: "Five independent sources on 4 platforms describe the same recurring chore and the monthly count is rising."
+  - level: 4
+    input: "IDEA: alt-text checker for student websites. EVIDENCE: [d1#c0] dev.to post on missing alt text; [d2#c0] GitHub issue asking for an alt-text linter; [d3#c0] HN comment; [d4#c0] Reddit thread. Dates are spread over two years with no trend."
+    expected: {score: 4, evidence_ids: ["d1#c0", "d2#c0", "d3#c0", "d4#c0"]}
+    reason: "Four sources on 4 platforms show the problem, but there is no sign of growth."
+  - level: 3
+    input: "IDEA: expense splitter for flats. EVIDENCE: [d1#c0] Reddit post asking how flats split bills; [d2#c0] HN comment mentioning the pain. No other mentions."
+    expected: {score: 3, evidence_ids: ["d1#c0", "d2#c0"]}
+    reason: "Two sources show the problem and nothing shows growth; the second is a passing remark."
+  - level: 2
+    input: "IDEA: study group matcher. EVIDENCE: [d1#c0] a post about finding study partners; [d2#c0] a post about timetable clashes in a different university context."
+    expected: {score: 2, evidence_ids: ["d1#c0", "d2#c0"]}
+    reason: "Two sources, but they describe different problems (finding people vs. scheduling)."
+  - level: 1
+    input: "IDEA: tide-based fishing planner. EVIDENCE: [d1#c0] one 2019 forum post asking for tide data in a spreadsheet."
+    expected: {score: 1, evidence_ids: ["d1#c0"]}
+    reason: "A single mention, several years old."
+  - level: 0
+    input: "IDEA: calligraphy stroke feedback app. EVIDENCE: (the search returned nothing relevant)."
+    expected: {score: 0, evidence_ids: []}
+    reason: "No evidence of the problem, so the scorer returns no evidence ids and the system abstains instead of guessing."

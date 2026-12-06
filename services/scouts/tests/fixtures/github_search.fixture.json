@@ -1,0 +1,14 @@
+{"_comment": "FIXTURE with the shape of GET /search/repositories. Values are made up for tests, not real data.",
+ "total_count": 4, "incomplete_results": false,
+ "items": [
+  {"id": 900001, "name": "fixture-flashcards", "full_name": "fixture-org/fixture-flashcards", "html_url": "https://github.com/fixture-org/fixture-flashcards",
+   "description": "CLI that turns lecture slides into study flashcards", "fork": false, "archived": false, "disabled": false,
+   "topics": ["education", "flashcards"], "language": "Python", "stargazers_count": 120, "created_at": "2025-08-14T10:00:00Z", "pushed_at": "2026-10-01T10:00:00Z"},
+  {"id": 900002, "name": "fixture-fork", "full_name": "someone/fixture-fork", "html_url": "https://github.com/someone/fixture-fork",
+   "description": "A fork, must be skipped", "fork": true, "archived": false, "topics": [], "stargazers_count": 9, "created_at": "2025-01-01T00:00:00Z"},
+  {"id": 900003, "name": "fixture-nodesc", "full_name": "fixture-org/fixture-nodesc", "html_url": "https://github.com/fixture-org/fixture-nodesc",
+   "description": null, "fork": false, "archived": false, "topics": [], "stargazers_count": 40, "created_at": "2025-01-01T00:00:00Z"},
+  {"id": 900004, "name": "fixture-logs", "full_name": "fixture-org/fixture-logs", "html_url": "https://github.com/fixture-org/fixture-logs",
+   "description": "Search kubernetes logs across pods", "fork": false, "archived": false, "topics": ["devops"], "language": null,
+   "stargazers_count": 7, "created_at": "2026-02-02T08:30:00Z"}
+ ]}

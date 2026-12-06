@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from scouts.run import hn_cards, hn_item_to_card, niche_of
 
 ITEMS = {
@@ -19,8 +21,8 @@ async def fake_fetch(url):
     return {"json": ITEMS[i]}
 
 
-async def test_scout_makes_cards_skips_junk_and_survives_a_failing_item():
-    cards = await hn_cards(fake_fetch, 10)
+def test_scout_makes_cards_skips_junk_and_survives_a_failing_item():
+    cards = asyncio.run(hn_cards(fake_fetch, 10))
     assert [c.id for c in cards] == ["hn_1"]
     c = cards[0]
     assert c.source == "hackernews" and c.url.endswith("item?id=1") and "<b>" not in c.text and c.niche_tags == ["education"]

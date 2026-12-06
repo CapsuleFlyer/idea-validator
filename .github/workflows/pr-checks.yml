@@ -17,8 +17,13 @@ jobs:
       - run: ruff check libs services jobs scripts
       - name: unit + end-to-end tests (verdict engine, scorer, kb, tool layer, critic, agents, orchestrator, gateway)
         run: ./scripts/test_all.sh
-      # TODO(team): retrieval quality gate. Fail if recall@k on the 20 hand-written queries drops below
-      # eval/retrieval_baseline.json (port the harness from reference/rahbar/eval).
+      - name: retrieval quality gate (recall@5 on the hand-written queries must not drop below the baseline)
+        run: |
+          if [ -f eval/retrieval/queries.jsonl ] && [ -f eval/retrieval_baseline.json ] && [ -f services/kb/data/cards_snapshot.jsonl ]; then
+            python eval/retrieval/run_retrieval_eval.py --cards services/kb/data/cards_snapshot.jsonl --gate eval/retrieval_baseline.json
+          else
+            echo "::warning::retrieval gate skipped: add eval/retrieval/queries.jsonl, eval/retrieval_baseline.json and the card snapshot"
+          fi
       # TODO(team): `mypy services` once the type hints are tightened.
   docker:
     runs-on: ubuntu-latest
@@ -29,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.image }}/Dockerfile -t idea-validator/${{ matrix.image }}:${{ github.sha }} .
-      - uses: aquasecurity/trivy-action@0.24.0
+      - uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: idea-validator/${{ matrix.image }}:${{ github.sha }}
           exit-code: "1"

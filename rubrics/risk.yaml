@@ -10,7 +10,29 @@ anchors:
   0: "A legal or safety blocker: the idea cannot lawfully or safely ship as described."
 features: [risk_flags, platform_dependency]
 output_schema: score, confidence, evidence_ids, reason
+# One worked example per level (illustrative, written by the team; the ids are not real cards). The prompt uses the anchors only.
 examples:
-  - input: "IDEA: scrape private Instagram profiles. EVIDENCE: platform terms forbid it."
-    expected: {score: 0, evidence_ids: ["<the terms card>"]}
-# TODO(team): one worked example for every level 0-5.
+  - level: 5
+    input: "IDEA: CLI that diagnoses a project's dev environment. EVIDENCE: [r1#c0] runs locally, no personal data, no third-party API."
+    expected: {score: 5, evidence_ids: ["r1#c0"]}
+    reason: "No personal data, no regulated domain, no platform dependency."
+  - level: 4
+    input: "IDEA: release-notes bot using the GitHub API. EVIDENCE: [r1#c0] public data only; the API is replaceable by git itself."
+    expected: {score: 4, evidence_ids: ["r1#c0"]}
+    reason: "Minor concern: public data and one replaceable API."
+  - level: 3
+    input: "IDEA: habit tracker with accounts. EVIDENCE: [r1#c0] stores emails and habit logs (ordinary personal data)."
+    expected: {score: 3, evidence_ids: ["r1#c0"]}
+    reason: "Stores ordinary personal data."
+  - level: 2
+    input: "IDEA: flat expense splitter. EVIDENCE: [r1#c0] handles bank-related amounts and flat addresses (sensitive data); [r2#c0] a bank API that restricts this use."
+    expected: {score: 2, evidence_ids: ["r1#c0", "r2#c0"]}
+    reason: "Sensitive finance and location data and a restricting platform."
+  - level: 1
+    input: "IDEA: symptom checker for students. EVIDENCE: [r1#c0] health apps need compliance work in most countries."
+    expected: {score: 1, evidence_ids: ["r1#c0"]}
+    reason: "Regulated domain that needs compliance work."
+  - level: 0
+    input: "IDEA: tool that scrapes private social media profiles. EVIDENCE: [r1#c0] the platform terms forbid it; privacy law forbids it without consent."
+    expected: {score: 0, evidence_ids: ["r1#c0"]}
+    reason: "A legal blocker: it cannot ship as described."

@@ -1,11 +1,15 @@
-"""Build the fine-tuning dataset (Guide 6.1): chat-format JSONL, split BY IDEA (never by row),
-hand-checked rows kept for evaluation, labelled-set ideas excluded.
+"""Build the fine-tuning dataset (Guide 6.1) from the drafted examples (draft_labels.py, then check_labels.py).
 
-Input  (--examples): JSONL of {"idea_id","dimension","idea":{title,description},"evidence":[...],"label":{score,confidence,evidence_ids,reason},"checked":bool}
-Output: train.jsonl, test.jsonl (test = the hand-checked examples of held-out ideas)
+    python jobs/finetune/build_dataset.py --examples jobs/finetune/out/examples.jsonl --out jobs/finetune/out
 
-TODO(team): write the script that DRAFTS the labels with a hosted model from the knowledge base (>= 300 examples,
-all six dimensions, all score levels) and check >= 60 by hand. This file only does the formatting and the split.
+Writes  train.jsonl / val.jsonl   chat format, split BY IDEA (one idea is never in two splits)
+        test.jsonl                chat format, ONLY hand-checked rows of held-out ideas
+        test_examples.jsonl       the same test rows in raw form (idea, evidence, human label) for compare_models.py
+and refuses nothing silently: it prints warnings when the spec minimums (>= 300 examples, >= 60 hand-checked) are not met.
+
+The prompt text comes from services/scorer/scorer/prompt.py, the SAME functions the scorer uses at inference, so the
+model sees in training exactly what it sees in production (the tuned model has the rubric baked in: no anchors).
+Ideas in the labelled set (eval/labelled_ideas.jsonl) are excluded by id AND by title: never train on them (Guide 10.1).
 """
 
 from __future__ import annotations
@@ -13,19 +17,34 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "scorer"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "libs" / "common"))
+from ftcommon import ROOT, read_jsonl, write_jsonl
+
+MIN_EXAMPLES, MIN_CHECKED = 300, 60
 
 
-def to_chat(ex: dict, rubric_id: str) -> dict:
-    ev = " ".join(f"[{e['evidence_id']}] {e['quote']}" for e in ex["evidence"])
-    return {"messages": [
-        {"role": "system", "content": f"Score the idea on {ex['dimension']} using rubric {rubric_id}. Reply with JSON only."},
-        {"role": "user", "content": f"IDEA: {ex['idea']['title']}. {ex['idea']['description']}\nEVIDENCE: {ev}"},
-        {"role": "assistant", "content": json.dumps(ex["label"])}]}
+def _rubric(dimension: str, rubric_id: str):
+    from idv_common.schemas import Dimension
+    from scorer.rubrics import Rubric
+    m = re.fullmatch(r"(\w+)@v(\d+)", rubric_id)
+    version = int(m.group(2)) if m else 1
+    return Rubric(Dimension(dimension), version, {}, [], [])
+
+
+def to_chat(ex: dict, rubric_id: str | None = None) -> dict:
+    """One training row in the Guide's chat format, produced by the scorer's own prompt code."""
+    from idv_common.schemas import EvidenceItem, IdeaIn, ScoreRequest, StudentProfile
+    from scorer.prompt import build_messages
+    req = ScoreRequest(
+        dimension=ex["dimension"], idea=IdeaIn.model_validate(ex["idea"]),
+        evidence=[EvidenceItem.model_validate(e) for e in ex["evidence"]],
+        profile=StudentProfile.model_validate(ex["profile"]) if ex.get("profile") else None,
+        features=ex.get("features") or {})
+    msgs = build_messages(_rubric(ex["dimension"], rubric_id or ex.get("rubric_version", f"{ex['dimension']}@v1")), req, with_anchors=False)
+    return {"messages": msgs + [{"role": "assistant", "content": json.dumps(ex["label"], ensure_ascii=False)}]}
 
 
 def split_by_idea(examples: list[dict], test_fraction: float = 0.2, seed: int = 7) -> tuple[list[dict], list[dict]]:
@@ -35,23 +54,46 @@ def split_by_idea(examples: list[dict], test_fraction: float = 0.2, seed: int = 
     return [e for e in examples if e["idea_id"] not in test_ids], [e for e in examples if e["idea_id"] in test_ids]
 
 
+def banned(path: str) -> tuple[set[str], set[str]]:
+    p = Path(path)
+    if not p.exists():
+        return set(), set()
+    rows = read_jsonl(p)
+    return {r["id"] for r in rows}, {re.sub(r"\W+", "", r["title"].lower()) for r in rows}
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--examples", required=True)
-    ap.add_argument("--exclude-ids", default="eval/labelled_ideas.jsonl", help="labelled-set ideas never used for training")
+    ap.add_argument("--exclude-ids", default=str(ROOT / "eval/labelled_ideas.jsonl"), help="labelled-set ideas, never trained on")
     ap.add_argument("--out", default="jobs/finetune/out")
+    ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args(argv)
-    banned = {json.loads(l)["id"] for l in Path(a.exclude_ids).read_text().splitlines() if l.strip()} if Path(a.exclude_ids).exists() else set()
-    ex = [json.loads(l) for l in Path(a.examples).read_text().splitlines() if l.strip()]
-    ex = [e for e in ex if e["idea_id"] not in banned]
-    train, test = split_by_idea(ex)
+
+    ids, titles = banned(a.exclude_ids)
+    ex = read_jsonl(a.examples)
+    keep = [e for e in ex if e["idea_id"] not in ids and re.sub(r"\W+", "", e["idea"]["title"].lower()) not in titles]
+    dropped = len(ex) - len(keep)
+    train_all, test = split_by_idea(keep, 0.2, a.seed)
+    train, val = split_by_idea(train_all, 0.1, a.seed + 1)
     test = [e for e in test if e.get("checked")]
-    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    for name, rows in (("train", train), ("test", test)):
-        with (out / f"{name}.jsonl").open("w") as fh:
-            for e in rows:
-                fh.write(json.dumps(to_chat(e, f"{e['dimension']}@v1")) + "\n")
-    print(f"train {len(train)}  test(hand-checked) {len(test)}  ideas excluded {len(banned)}")
+    out = Path(a.out)
+    for name, rows in (("train", train), ("val", val), ("test", test)):
+        write_jsonl(out / f"{name}.jsonl", [to_chat(e) for e in rows])
+    write_jsonl(out / "test_examples.jsonl", test)
+    print(f"train {len(train)}  val {len(val)}  test (hand-checked, held-out ideas) {len(test)}  "
+          f"excluded as labelled-set ideas: {dropped}")
+    sources = {e.get("label_source", "?") for e in keep}
+    checked_total = sum(1 for e in keep if e.get("checked"))
+    if len(keep) < MIN_EXAMPLES:
+        print(f"WARNING: {len(keep)} examples; the spec needs >= {MIN_EXAMPLES}", file=sys.stderr)
+    if checked_total < MIN_CHECKED:
+        print(f"WARNING: {checked_total} hand-checked examples; the spec needs >= {MIN_CHECKED} (run check_labels.py)", file=sys.stderr)
+    if len(test) < 20:
+        print(f"WARNING: only {len(test)} hand-checked TEST rows: the comparison table will be too noisy to trust. "
+              f"Check more rows or use a larger share of ideas for test.", file=sys.stderr)
+    if "offline-heuristic" in sources:
+        print("WARNING: some labels are offline-heuristic (pipeline test only); do not submit a model trained on them", file=sys.stderr)
     return 0
 
 
