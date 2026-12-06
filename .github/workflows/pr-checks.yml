@@ -12,7 +12,7 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - name: install
         run: |
-          pip install -e libs/common pytest pytest-asyncio ruff mypy uvicorn pydantic-settings PyYAML \
+          pip install -e libs/common pytest pytest-asyncio ruff mypy uvicorn pydantic-settings PyYAML sqlalchemy alembic redis \
             chromadb-client==1.0.12 posthog==5.4.0
       - run: ruff check libs services jobs scripts
       - name: unit + end-to-end tests (verdict engine, scorer, kb, tool layer, critic, agents, orchestrator, gateway)

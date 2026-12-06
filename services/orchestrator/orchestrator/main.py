@@ -9,7 +9,7 @@ from typing import Any
 from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 from idv_common.appkit import create_service_app
-from idv_common.schemas import RunRequest, StudentProfile, WhatIfRequest
+from idv_common.schemas import Claim, EvidenceItem, RunRequest, StudentProfile, WhatIfRequest
 from idv_common.trace import TraceClient, Tracer
 from pydantic import BaseModel
 
@@ -34,6 +34,16 @@ class RunState:
 
 class WhatIfBody(BaseModel):
     changes: dict[str, float]
+
+
+class StatelessWhatIf(BaseModel):
+    inputs: dict[str, Any]          # the `inputs` of a stored Validate result
+    changes: dict[str, float]
+
+
+class StatelessChallenge(BaseModel):
+    claim: Claim
+    evidence: list[EvidenceItem]
 
 
 def create_app(services: Services | None = None, trace_client: TraceClient | None = None):
@@ -110,6 +120,14 @@ def create_app(services: Services | None = None, trace_client: TraceClient | Non
 
         return StreamingResponse(stream(), media_type="text/event-stream")
 
+    async def run_whatif(run_id: str, inp: dict[str, Any], changes: dict[str, float]):
+        payload = WhatIfRequest(scores=inp["scores"], profile=StudentProfile.model_validate(inp["profile"]),
+                                gates=inp["gates"], changes=changes)    # type: ignore[arg-type]
+        try:
+            return await app.state.services.post("verdict", "/whatif", payload.model_dump(mode="json"), run_id=run_id)
+        except ServiceError as exc:
+            raise HTTPException(502, {"error": "upstream", "message": str(exc)}) from exc
+
     @app.post("/runs/{run_id}/whatif")
     async def whatif(run_id: str, body: WhatIfBody):
         """U7: apply a change, get version 2 from the ENGINE. Reuses the stored evidence and
@@ -117,11 +135,19 @@ def create_app(services: Services | None = None, trace_client: TraceClient | Non
         st = get(run_id)
         if st.status != "done" or st.req.kind != "validate" or not st.result:
             raise HTTPException(409, {"error": "not_ready", "message": "the run has no verdict yet"})
-        inp = st.result["inputs"]
-        payload = WhatIfRequest(scores=inp["scores"], profile=StudentProfile.model_validate(inp["profile"]),
-                                gates=inp["gates"], changes=body.changes)    # type: ignore[arg-type]
+        return await run_whatif(run_id, st.result["inputs"], body.changes)
+
+    @app.post("/whatif")
+    async def whatif_stateless(body: StatelessWhatIf):
+        """Same as above for a stored idea: the gateway sends the inputs it saved, so this works
+        after a restart and for verdicts that came from the cache."""
+        return await run_whatif("stateless", body.inputs, body.changes)
+
+    @app.post("/challenge")
+    async def challenge(body: StatelessChallenge):
+        """U8: the critic re-checks one claim against its evidence and defends or removes it."""
         try:
-            return await app.state.services.post("verdict", "/whatif", payload.model_dump(mode="json"), run_id=run_id)
+            return await app.state.services.post("critic", "/challenge", body.model_dump(mode="json"))
         except ServiceError as exc:
             raise HTTPException(502, {"error": "upstream", "message": str(exc)}) from exc
 

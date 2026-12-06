@@ -7,7 +7,9 @@ services:
     environment:
       - ORCHESTRATOR_URL=http://orchestrator:8000
       - JWT_SECRET=${JWT_SECRET:-dev-only-change-me}
-    depends_on: [orchestrator]
+      - DATABASE_URL=postgresql+psycopg://idv:${POSTGRES_PASSWORD:-dev-only-change-me}@postgres:5432/idv
+      - REDIS_URL=redis://redis:6379/0
+    depends_on: [orchestrator, postgres, redis]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
       interval: 10s
@@ -109,8 +111,24 @@ services:
     image: idea-validator/ui:dev
     ports: ["8080:8080"]
     depends_on: [gateway]
-  # Planned for M2/M6 (not used by the code yet; port from reference/civicpulse-backend and reference/rahbar):
-  # postgres: { image: postgres:16-alpine, ... }   redis: { image: redis:7-alpine }   chroma: { image: chromadb/chroma:1.0.12 }
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=idv
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-dev-only-change-me}
+      - POSTGRES_DB=idv
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idv -d idv"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # a cache: nothing here must survive a restart
+  # Chroma is the other planned store (port from reference/rahbar): chromadb/chroma:1.0.12
 volumes:
   kbdata: {}
   traces: {}
+  pgdata: {}
