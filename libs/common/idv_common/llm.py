@@ -88,6 +88,7 @@ class OpenAICompatLLM:
         max_retries: int = 2,
         retry_max_wait: float = 8.0,
         max_concurrency: int = 0,
+        reasoning_effort: str = "",
         usd_per_mtok_in: float = 0.0,
         usd_per_mtok_out: float = 0.0,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -103,6 +104,7 @@ class OpenAICompatLLM:
         self._in, self._out = usd_per_mtok_in, usd_per_mtok_out
         self._transport = transport
         self._sleep = sleep
+        self.reasoning_effort = reasoning_effort
         # 0 = unlimited. A free hosted tier rate-limits bursts (429), so the scorer can cap in-flight calls.
         import asyncio
 
@@ -132,6 +134,8 @@ class OpenAICompatLLM:
             "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
+        if self.reasoning_effort:          # e.g. "low": fewer hidden reasoning tokens per call (gpt-oss on Groq)
+            payload["reasoning_effort"] = self.reasoning_effort
         started = time.monotonic()
         attempt = 0
         while True:

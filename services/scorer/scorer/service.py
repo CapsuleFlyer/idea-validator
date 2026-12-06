@@ -128,7 +128,8 @@ class ScoringService:
             try:
                 raw, usage = await provider.score(rubric, req)
             except (ValidationError, LLMError) as exc:
-                why = f"{provider.name}: {type(exc).__name__}"
+                first = (str(exc).splitlines() or [""])[0][:90]
+                why = f"{provider.name}: {type(exc).__name__}: {first}"
                 LLM_FALLBACKS.labels("scorer", f"invalid_or_failed:{provider.name}").inc() if attempt else None
                 continue
             if usage is not None:
