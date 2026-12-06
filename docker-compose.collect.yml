@@ -16,7 +16,7 @@ services:
     ports: ["8001:8000"]
   toolgate:
     environment:
-      - USER_AGENT=IdeaValidatorBot/0.1 (university course project; contact: ${CONTACT_EMAIL:?set CONTACT_EMAIL in .env})
+      - "USER_AGENT=IdeaValidatorBot/0.1 (university course project; contact ${CONTACT_EMAIL:?set CONTACT_EMAIL in .env})"
       - MIN_INTERVAL_SECONDS=1.0
   scouts:
     build: { context: ., dockerfile: services/scouts/Dockerfile }
