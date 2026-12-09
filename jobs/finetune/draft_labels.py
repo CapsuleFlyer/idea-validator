@@ -1,14 +1,18 @@
-import json, os, re, sys, time, random, pathlib, requests
+import json
+import os
+import pathlib
+import random
+import re
+import sys
+import time
+
+import requests
+
 random.seed(11)
 
 KB_URL = os.getenv("KB_URL", "http://localhost:8001")
 KEY = os.getenv("LLM_API_KEY")
-if not KEY:
-    sys.exit("Set LLM_API_KEY first")
 MODEL = os.getenv("DRAFT_MODEL", "openai/gpt-oss-120b")
-IDEAS = json.load(open(os.getenv("IDEAS_FILE", "jobs/finetune/data/ideas.json")))
-OUT = pathlib.Path(os.getenv("OUT_FILE", "jobs/finetune/data/drafts.jsonl"))
-OUT.parent.mkdir(parents=True, exist_ok=True)
 DIMS = ["demand_pain", "competition", "differentiation", "feasibility", "risk", "learning"]
 
 def load_rubric(d):
@@ -22,17 +26,12 @@ def load_rubric(d):
     except Exception:
         txt = raw[:600]
     return ver, txt
-RUB = {d: load_rubric(d) for d in DIMS}
 
 PROFILES = [
  {"skills": ["python"], "hours_per_week": 5, "weeks_available": 8, "team_size": 1, "compute": "laptop", "goal": "course_project", "interests": ["education"]},
  {"skills": ["python", "react"], "hours_per_week": 15, "weeks_available": 12, "team_size": 2, "compute": "free_gpu", "goal": "portfolio", "interests": ["devtools"]},
  {"skills": ["python", "ml"], "hours_per_week": 20, "weeks_available": 16, "team_size": 3, "compute": "paid", "goal": "startup", "interests": ["health"]},
 ]
-
-done = set()
-if OUT.exists():
-    done = {json.loads(l)["idea_id"] for l in OUT.open() if l.strip()}
 
 def build_example(idea):
     q = f'{idea["name"]} {idea["text"][:200]}'
@@ -98,33 +97,70 @@ def ask(user):
             print("  bad json, retry", t + 1, flush=True); time.sleep(3)
     return None
 
-for n, idea in enumerate(IDEAS):
-    if idea["id"] in done:
-        continue
-    profile = PROFILES[n % len(PROFILES)]
-    text, ev = build_example(idea)
-    evtxt = " ".join(f"[{i}] ({s}) {q}" for i, s, q in ev) or "(no evidence found)"
-    core = f"IDEA: {text}\nPROFILE: {json.dumps(profile)}\nEVIDENCE: {evtxt}"
-    anchors = "\n".join(f"{d}: {RUB[d][1]}" for d in DIMS)
-    try:
-        out = ask(core + "\nANCHORS:\n" + anchors)
-    except Exception as e:
-        print("stopped:", str(e)[:200], "\nProgress is saved; rerun later.")
-        raise SystemExit
-    if out is None:
-        print("skipped idea (bad json 3x):", idea["name"][:40], flush=True)
-        continue
-    wrote = 0
-    with OUT.open("a") as f:
-        for d in DIMS:
-            lab = out.get(d)
-            if not isinstance(lab, dict) or not isinstance(lab.get("score"), (int, float)) or not 0 <= lab["score"] <= 5:
-                continue
-            lab.setdefault("evidence_ids", [])
-            f.write(json.dumps({"idea_id": idea["id"], "dimension": d,
-                                "system": f"Score the idea on {d} using rubric {RUB[d][0]}. Reply with JSON only.",
-                                "user": core, "supplied_ids": [i for i, _, _ in ev],
-                                "label": lab, "checked": False}) + "\n")
-            wrote += 1
-    print("done", n + 1, "of", len(IDEAS), idea["name"][:40], "rows:", wrote, flush=True)
-    time.sleep(24)
+def main():
+    global KEY
+
+    KEY = os.getenv("LLM_API_KEY")
+
+    if not KEY:
+        sys.exit("Set LLM_API_KEY first")
+
+    ideas_file = os.getenv("IDEAS_FILE", "jobs/finetune/data/ideas.json")
+    with open(ideas_file) as f:
+        IDEAS = json.load(f)
+
+    OUT = pathlib.Path(os.getenv("OUT_FILE", "jobs/finetune/data/drafts.jsonl"))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+
+    RUB = {d: load_rubric(d) for d in DIMS}
+
+    done = set()
+    if OUT.exists():
+        done = {json.loads(l)["idea_id"] for l in OUT.open() if l.strip()}
+
+    for n, idea in enumerate(IDEAS):
+        if idea["id"] in done:
+            continue
+
+        profile = PROFILES[n % len(PROFILES)]
+        text, ev = build_example(idea)
+        evtxt = " ".join(f"[{i}] ({s}) {q}" for i, s, q in ev) or "(no evidence found)"
+        core = f"IDEA: {text}\nPROFILE: {json.dumps(profile)}\nEVIDENCE: {evtxt}"
+        anchors = "\n".join(f"{d}: {RUB[d][1]}" for d in DIMS)
+
+        try:
+            out = ask(core + "\nANCHORS:\n" + anchors)
+        except Exception as e:
+            print("stopped:", str(e)[:200], "\nProgress is saved; rerun later.")
+            raise SystemExit
+
+        if out is None:
+            print("skipped idea (bad json 3x):", idea["name"][:40], flush=True)
+            continue
+
+        wrote = 0
+        with OUT.open("a") as f:
+            for d in DIMS:
+                lab = out.get(d)
+
+                if not isinstance(lab, dict) or not isinstance(lab.get("score"), (int, float)) or not 0 <= lab["score"] <= 5:
+                    continue
+
+                lab.setdefault("evidence_ids", [])
+                f.write(json.dumps({
+                    "idea_id": idea["id"],
+                    "dimension": d,
+                    "system": f"Score the idea on {d} using rubric {RUB[d][0]}. Reply with JSON only.",
+                    "user": core,
+                    "supplied_ids": [i for i, _, _ in ev],
+                    "label": lab,
+                    "checked": False
+                }) + "\n")
+                wrote += 1
+
+        print("done", n + 1, "of", len(IDEAS), idea["name"][:40], "rows:", wrote, flush=True)
+        time.sleep(24)
+
+
+if __name__ == "__main__":
+    main()

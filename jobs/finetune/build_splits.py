@@ -1,4 +1,8 @@
-import json, csv, glob, random
+import csv
+import glob
+import json
+import random
+
 random.seed(3)
 D = "jobs/finetune/data/"
 rows = [json.loads(l) for f in glob.glob(D + "drafts_*.jsonl") for l in open(f) if l.strip()]

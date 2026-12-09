@@ -1,4 +1,7 @@
-import csv, sys, json, re, pathlib
+import csv
+import pathlib
+import sys
+
 P = "jobs/finetune/data/check.csv"
 name = sys.argv[1] if len(sys.argv) > 1 else "me"
 half = sys.argv[2] if len(sys.argv) > 2 else "all"      # first | second | all
