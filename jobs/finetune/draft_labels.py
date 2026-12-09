@@ -97,7 +97,7 @@ def ask(user):
             print("  bad json, retry", t + 1, flush=True); time.sleep(3)
     return None
 
-def main():
+def main(argv=None):
     global KEY
 
     KEY = os.getenv("LLM_API_KEY")
