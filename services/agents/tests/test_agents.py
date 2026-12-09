@@ -146,3 +146,35 @@ async def test_http_endpoints():
         assert n.json()["niches"][0]["niche"] == "edu"
         s = await c.post("/skeptic", json={"idea": IDEA.model_dump(), "evidence": [ev(1, stage="launched", name="X").model_dump()]})
         assert s.json()["objections"]
+
+
+def test_rule_skeptic_calls_demand_old_only_when_every_item_is_old():
+    all_old = [ev(1, pub="2019-01-01"), ev(2, pub="2020-06-01")]
+    assert any(c.text.startswith("The only demand signal is old") for c in ideation.skeptic(IDEA, all_old))
+    one_recent = [ev(1, pub="2019-01-01"), ev(2, pub="2026-03-01")]
+    assert not any("demand signal is old" in c.text for c in ideation.skeptic(IDEA, one_recent))
+    undated = [ev(1, pub="2019-01-01"), ev(2, pub=None)]
+    assert not any("demand signal is old" in c.text for c in ideation.skeptic(IDEA, undated))
+    assert ideation.skeptic(IDEA, []) == []
+
+
+def test_a_niche_offers_up_to_three_distinct_gaps_so_a_dropped_idea_can_be_replaced():
+    def card(i, problem):
+        return IdeaCard(id=f"k{i}", name=f"T{i}", summary="complaint thread", problem=problem, customer="students",
+                        niche_tags=["education"], stage="unknown", source="hackernews", url=f"https://x.invalid/{i}",
+                        published_at="2026-01-01", fetched_at="2026-02-01", text=f"{problem} it is slow and manual, annoying")
+    cards = [card(1, "Exporting slides to flashcards is slow."), card(2, "Exporting slides to flashcards is slow."),
+             card(3, "Formulas and diagrams get mangled on export."), card(4, "There is no offline mode for studying on trains."),
+             card(5, "The pricing of existing tools is confusing.")]
+    gaps = [g for g in analyst.analyse(cards)["gaps"] if g["niche"] == "education"]
+    assert [g["problem"] for g in gaps] == ["Exporting slides to flashcards is slow.", "Formulas and diagrams get mangled on export.",
+                                           "There is no offline mode for studying on trains."]
+    assert len({tuple(g["evidence_ids"]) for g in gaps}) == 3 and all(g["evidence_ids"][0] for g in gaps)
+
+
+def test_gap_problems_are_cleaned_and_unreadable_ones_skipped():
+    assert analyst.clean_problem("I started learning.&lt;p&gt;At the time, programming was hard to pick up") == \
+        "I started learning. At the time, programming was hard to pick up"
+    assert analyst.clean_problem("Ресурсы и литература по тестированию программного обеспечения") == ""      # not English
+    assert analyst.clean_problem("too short") == ""
+    assert analyst.clean_problem("") == ""

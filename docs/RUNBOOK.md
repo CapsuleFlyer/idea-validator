@@ -15,3 +15,10 @@
 
 ## Data
 `make seed-cards` regenerates the synthetic seed. Real data: `kubectl create job --from=cronjob/scout-hn scout-now -n idea-validator`.
+
+
+## Using a hosted model (optional)
+The default is fully offline: `SCORER_PROVIDER=stub` and `IDEATION_PROVIDER=rules`. To use a model for the M8 ideator/skeptic and/or the scorer:
+- Compose: set `LLM_API_KEY`, `IDEATION_PROVIDER=hosted` and/or `SCORER_PROVIDER=hosted` in `.env` (optionally `HOSTED_URL`, `HOSTED_MODEL`: any OpenAI-compatible endpoint). `docker compose up --build`.
+- Kubernetes: put the key in the `idv-secrets` Secret, set `IDEATION_PROVIDER` / `SCORER_PROVIDER` in `k8s/base/configmap.yaml`, and apply `k8s/optional-scorer-egress.yaml` (ADR 0005), otherwise the NetworkPolicy blocks the call.
+- With no key the ideator falls back to the rules. If the model call fails or returns something unusable, the response says `engine: rules (fallback: ...)` and the run continues.

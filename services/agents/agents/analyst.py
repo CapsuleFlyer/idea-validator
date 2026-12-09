@@ -57,6 +57,23 @@ def analyse(cards: list[IdeaCard], months: int = 12) -> dict:
     return {"niches": niches, "gaps": gaps, "months": all_months}
 
 
+def clean_problem(text: str) -> str:
+    """Readable English problem statement, or "" when the card text is not one: HTML entities and tags
+    from scraped comments are removed, and non-English or very short text is skipped (the ideator
+    and the demo card both need a sentence a student can read)."""
+    import html
+    import re
+
+    t = re.sub(r"<[^>]+>", " ", html.unescape(html.unescape(text or "")))
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) < 25 or sum(ch.isascii() for ch in t) / len(t) < 0.9:
+        return ""
+    return t[:300]
+
+
+MAX_GAPS_PER_NICHE = 3          # distinct problems per niche, so the debate can replace a dropped idea
+
+
 def find_gaps(by_niche: dict[str, list[IdeaCard]]) -> list[dict]:
     """A gap = a complaint card (a discussion, not a product) in a niche where no FUNDED
     product addresses it. Each gap lists the card ids it came from, so an idea built on it
@@ -66,9 +83,18 @@ def find_gaps(by_niche: dict[str, list[IdeaCard]]) -> list[dict]:
         funded = [c for c in group if (c.funding_usd or 0) > 0]
         complaints = [c for c in group if c.stage in ("unknown", "") and
                       any(cue in f"{c.problem} {c.text}".lower() for cue in COMPLAINT_CUES)]
-        if complaints:
-            gaps.append({"niche": name, "problem": complaints[0].problem or complaints[0].summary,
-                         "evidence_ids": [c.id for c in complaints][:5],
+        seen: set[str] = set()
+        for head in complaints:
+            problem = clean_problem(head.problem or head.summary)
+            if not problem:
+                continue
+            if problem.strip().lower() in seen:
+                continue
+            seen.add(problem.strip().lower())
+            gaps.append({"niche": name, "problem": problem,
+                         "evidence_ids": [head.id] + [c.id for c in complaints if c is not head][:4],
                          "n_complaints": len(complaints), "n_funded_competitors": len(funded)})
+            if len(seen) >= MAX_GAPS_PER_NICHE:
+                break
     gaps.sort(key=lambda g: (-g["n_complaints"], g["n_funded_competitors"]))
     return gaps
