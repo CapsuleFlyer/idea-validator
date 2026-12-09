@@ -8,6 +8,7 @@ import sys
 import time
 
 import requests
+from ftcommon import DIMENSIONS
 
 random.seed(11)
 
@@ -99,7 +100,7 @@ def ask(user):
     return None
 
 def draft_offline(cards_file, out_file, per_dimension):
-    from ftcommon import DIMENSIONS, read_jsonl, rubrics, write_jsonl
+    from ftcommon import read_jsonl, rubrics, write_jsonl
     cards = read_jsonl(cards_file)
     rubric_data = rubrics()
     examples = []
@@ -138,7 +139,7 @@ def draft_offline(cards_file, out_file, per_dimension):
                     "score": 2.5,
                     "confidence": 0.3,
                     "evidence_ids": [evidence_id],
-                    "reason": "Offline heuristic draft; requires human review.",
+                    "reason": f"Offline heuristic draft for {card['name']} ({dimension}); requires human review.",
                 },
                 "label_source": "offline-heuristic",
                 "checked": False,
