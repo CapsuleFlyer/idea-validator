@@ -1,0 +1,1257 @@
+[
+ {
+  "id": "gh_1432128329",
+  "name": "postdot",
+  "summary": "Self-hosted social publishing for you and your agents.",
+  "problem": "Self-hosted social publishing for you and your agents.",
+  "customer": "",
+  "niche_tags": [
+   "social"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/postdot/postdot",
+  "published_at": "2026-10-24",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "postdot. Self-hosted social publishing for you and your agents. Topics: automation, mcp, n8n, publishing, scheduling, self-hosted, social-media. Language: TypeScript."
+ },
+ {
+  "id": "gh_1433066956",
+  "name": "sofit",
+  "summary": "Open-source Whoop-style app for the Google Fitbit Air and other screenless trackers on Google Health: recovery, strain, sleep, biological age and an AI coach. Expo / React Native.",
+  "problem": "Open-source Whoop-style app for the Google Fitbit Air and other screenless trackers on Google Health: recovery, strain, sleep, biological age and an AI coach. Expo / React Native.",
+  "customer": "",
+  "niche_tags": [
+   "health",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/Blazeiscoding/sofit",
+  "published_at": "2026-10-25",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "sofit. Open-source Whoop-style app for the Google Fitbit Air and other screenless trackers on Google Health: recovery, strain, sleep, biological age and an AI coach. Expo / React Native. Topics: expo, fitbit, fitbit-air, google-health, health, openrouter, react-native, sleep-tracking, wearables, whoop. Language: TypeScript."
+ },
+ {
+  "id": "gh_1222641894",
+  "name": "stt-md",
+  "summary": "Lightweight macOS menubar app: mic \u2192 whisper \u2192 Ollama \u2192 Obsidian vault",
+  "problem": "Lightweight macOS menubar app: mic \u2192 whisper \u2192 Ollama \u2192 Obsidian vault",
+  "customer": "",
+  "niche_tags": [
+   "ai",
+   "productivity",
+   "security"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/soypanxo/stt-md",
+  "published_at": "2026-04-27",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "stt-md. Lightweight macOS menubar app: mic \u2192 whisper \u2192 Ollama \u2192 Obsidian vault Topics: apple-silicon, llm, local-first, macos, markdown, meeting-notes, menubar, metal, note-taking, obsidian, ollama, personal-knowledge-management, pkm, privacy, productivity, rust, speech-to-text, transcription, tray-icon, whisper. Language: Rust."
+ },
+ {
+  "id": "devto_5190055",
+  "name": "Cloudflare's bot check locked us out of our own dashboard. His phone got us in.",
+  "summary": "Our shop went down at noon on Thursday. The host suspended the whole site for exceeding its monthly...",
+  "problem": "Our shop went down at noon on Thursday. The host suspended the whole site for exceeding its monthly...",
+  "customer": "",
+  "niche_tags": [
+   "ecommerce",
+   "data"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/matthew_douglas_2fa684680/cloudflares-bot-check-locked-us-out-of-our-own-dashboard-his-phone-got-us-in-1j35",
+  "published_at": "2026-12-05",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Cloudflare's bot check locked us out of our own dashboard. His phone got us in.. Our shop went down at noon on Thursday. The host suspended the whole site for exceeding its monthly... Tags: showdev, cloudflare, javascript."
+ },
+ {
+  "id": "devto_5115990",
+  "name": "The Post-Prototyping Stack: What Replaces Figma + Principle + Framer",
+  "summary": "Consolidating static design, motion prototyping, and frontend scaffolding into a single code-native studio.",
+  "problem": "Consolidating static design, motion prototyping, and frontend scaffolding into a single code-native studio.",
+  "customer": "",
+  "niche_tags": [
+   "design"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/shinoj_cm_6b559b3ab51bf47/the-post-prototyping-stack-what-replaces-figma-principle-framer-38dh",
+  "published_at": "2026-11-25",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "The Post-Prototyping Stack: What Replaces Figma + Principle + Framer. Consolidating static design, motion prototyping, and frontend scaffolding into a single code-native studio. Tags: design, tooling, exodeui, webdev."
+ },
+ {
+  "id": "gh_101289638",
+  "name": "youtube-better-subscriptions",
+  "summary": "This extension for Firefox and Chrome aims to make navigating YouTube's subscription grid easier by allowing users to hide watched videos",
+  "problem": "This extension for Firefox and Chrome aims to make navigating YouTube's subscription grid easier by allowing users to hide watched videos",
+  "customer": "",
+  "niche_tags": [
+   "general"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/OsaSoft/youtube-better-subscriptions",
+  "published_at": "2017-08-24",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "youtube-better-subscriptions. This extension for Firefox and Chrome aims to make navigating YouTube's subscription grid easier by allowing users to hide watched videos Topics: browser, browser-extension, chrome, extension, firefox, hide-watched-videos, subscription, youtube. Language: JavaScript."
+ },
+ {
+  "id": "gh_78243781",
+  "name": "super-productivity",
+  "summary": "A to-do list, time tracker and daily planner for focused personal work. Private, offline-first and open source.",
+  "problem": "A to-do list, time tracker and daily planner for focused personal work. Private, offline-first and open source.",
+  "customer": "",
+  "niche_tags": [
+   "productivity",
+   "security"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/super-productivity/super-productivity",
+  "published_at": "2017-01-06",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "super-productivity. A to-do list, time tracker and daily planner for focused personal work. Private, offline-first and open source. Topics: android, flowmodoro, flowtime, habit-tracker, ios, issue-tracker, linux, local-first, macos, open-source, pomodoro, pomodoro-timer, privacy, productivity, task-manager, time-tracker, time-tracking, to-do-list, todo, windows. Language: TypeScript."
+ },
+ {
+  "id": "gh_1474587510",
+  "name": "microsoft-office-dabalor",
+  "summary": "Manage Office documents with Dabalor, a Microsoft Office companion tool.",
+  "problem": "Manage Office documents with Dabalor, a Microsoft Office companion tool.",
+  "customer": "",
+  "niche_tags": [
+   "productivity"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/EMAHUS18/microsoft-office-dabalor",
+  "published_at": "2026-11-27",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "microsoft-office-dabalor. Manage Office documents with Dabalor, a Microsoft Office companion tool. Topics: automation, awesome-list, gnome, libreoffice-extension, microsoft, microsoft-copilot, microsoft-outlook, microsoft365, microsoftexcel, office, office-scripts, office-suite, office365, os, pdf, perl, powershell, productivity, project, sysadmin. Language: HTML."
+ },
+ {
+  "id": "devto_5196777",
+  "name": "[Open Source] TelePulse \u2013 Zero-dependency anti-flood rate limiter and scoped async timer toolkit for Python bots",
+  "summary": "Hey everyone! While building group game bots in Python, I kept running into two annoying reliability...",
+  "problem": "Hey everyone! While building group game bots in Python, I kept running into two annoying reliability...",
+  "customer": "",
+  "niche_tags": [
+   "gaming"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/telepulse/open-source-telepulse-zero-dependency-anti-flood-rate-limiter-and-scoped-async-timer-toolkit-1ggd",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "[Open Source] TelePulse \u2013 Zero-dependency anti-flood rate limiter and scoped async timer toolkit for Python bots. Hey everyone! While building group game bots in Python, I kept running into two annoying reliability... Tags: backend, opensource, performance, python."
+ },
+ {
+  "id": "gh_1204982278",
+  "name": "Wrot",
+  "summary": "An Obsidian plugin for micro-journaling your day, one \"tweet\" at a time.",
+  "problem": "An Obsidian plugin for micro-journaling your day, one \"tweet\" at a time.",
+  "customer": "",
+  "niche_tags": [
+   "productivity"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/villyoshioka/Wrot",
+  "published_at": "2026-04-08",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "Wrot. An Obsidian plugin for micro-journaling your day, one \"tweet\" at a time. Topics: daily-notes, journaling, microblogging, note-taking, obsidian, obsidian-md, obsidian-plugin. Language: TypeScript."
+ },
+ {
+  "id": "gh_777756252",
+  "name": "material-homepage",
+  "summary": "A minimal, focused browser homepage and new tab",
+  "problem": "A minimal, focused browser homepage and new tab",
+  "customer": "",
+  "niche_tags": [
+   "design"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/MrSIHAB/material-homepage",
+  "published_at": "2024-03-26",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "material-homepage. A minimal, focused browser homepage and new tab Topics: browser-extension, homepage, material-design, newtab. Language: JavaScript."
+ },
+ {
+  "id": "gh_1188665549",
+  "name": "momo",
+  "summary": "Task management for people with procrastination & ADHD \u2014 Daily Quest, energy-aware task selection, gamification, habit tracker, self-hostable",
+  "problem": "Task management for people with procrastination & ADHD \u2014 Daily Quest, energy-aware task selection, gamification, habit tracker, self-hostable",
+  "customer": "",
+  "niche_tags": [
+   "climate",
+   "productivity"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/jp1337/momo",
+  "published_at": "2026-03-22",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "momo. Task management for people with procrastination & ADHD \u2014 Daily Quest, energy-aware task selection, gamification, habit tracker, self-hostable Topics: adhd, daily-quest, docker, gamification, habit-tracker, nextjs, postgresql, procrastination, productivity, pwa, react, self-hosted, task-manager, todo, typescript. Language: TypeScript."
+ },
+ {
+  "id": "gh_712645142",
+  "name": "365-daynight-vscode-theme-ext",
+  "summary": "48 accessible VS Code color themes: Light, Dark, High Contrast and High Contrast Light for every month, with automatic day/night switching. WCAG AA/AAA, color-blind friendly.",
+  "problem": "48 accessible VS Code color themes: Light, Dark, High Contrast and High Contrast Light for every month, with automatic day/night switching. WCAG AA/AAA, color-blind friendly.",
+  "customer": "",
+  "niche_tags": [
+   "accessibility"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/mickaellherminez/365-daynight-vscode-theme-ext",
+  "published_at": "2023-10-31",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "365-daynight-vscode-theme-ext. 48 accessible VS Code color themes: Light, Dark, High Contrast and High Contrast Light for every month, with automatic day/night switching. WCAG AA/AAA, color-blind friendly. Topics: a11y, accessibility, color-blind, color-theme, colorblind-friendly, dark-theme, day-night, high-contrast, light-theme, seasonal, theme-switcher, vscode, vscode-extension, vscode-theme, wcag. Language: JavaScript."
+ },
+ {
+  "id": "gh_1450513483",
+  "name": "mandala",
+  "summary": "The AI control room for multithreaded work. Bring the AI CLIs you already use (Claude Code, Codex, Kimi and more) and give every Agent a lasting part of your business.",
+  "problem": "The AI control room for multithreaded work. Bring the AI CLIs you already use (Claude Code, Codex, Kimi and more) and give every Agent a lasting part of your business.",
+  "customer": "",
+  "niche_tags": [
+   "devtools",
+   "ai",
+   "productivity"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/maktub-ai/mandala",
+  "published_at": "2026-11-08",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "mandala. The AI control room for multithreaded work. Bring the AI CLIs you already use (Claude Code, Codex, Kimi and more) and give every Agent a lasting part of your business. Topics: agent-orchestration, ai-agents, ai-cli, claude-code, codex, desktop-app, developer-tools, electron, local-first, multi-agent, productivity, react, super-agent, typescript. Language: TypeScript."
+ },
+ {
+  "id": "gh_1083335032",
+  "name": "ai-infra-engineer-solutions",
+  "summary": "Solutions for AI Infrastructure Engineer Track",
+  "problem": "Solutions for AI Infrastructure Engineer Track",
+  "customer": "",
+  "niche_tags": [
+   "education",
+   "devtools",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/ai-infra-curriculum/ai-infra-engineer-solutions",
+  "published_at": "2025-10-25",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "ai-infra-engineer-solutions. Solutions for AI Infrastructure Engineer Track Topics: ai, ai-infrastructure, career-development, curriculum, devops, education, engineer, kubernetes, learning-resources, machine-learning, mlops, solutions, sre. Language: Python."
+ },
+ {
+  "id": "gh_683431121",
+  "name": "TidGi-Mobile",
+  "summary": "A Note App that is local-first, uses tid/md pure text file, all-in-one with calendar/todo/diary widget, lazy-loading, backlink & outline & Zettelkasten, and syncs with the open-source TidGi-Desktop.",
+  "problem": "A Note App that is local-first, uses tid/md pure text file, all-in-one with calendar/todo/diary widget, lazy-loading, backlink & outline & Zettelkasten, and syncs with the open-source TidGi-Desktop.",
+  "customer": "",
+  "niche_tags": [
+   "productivity"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/tiddly-gittly/TidGi-Mobile",
+  "published_at": "2023-08-26",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "TidGi-Mobile. A Note App that is local-first, uses tid/md pure text file, all-in-one with calendar/todo/diary widget, lazy-loading, backlink & outline & Zettelkasten, and syncs with the open-source TidGi-Desktop. Topics: all-in-one, android, backlinks, evernote, ios, knowledge-management, local-first, note-taking, notes-app, obsidian, pkm, sync-service, synchronization, tiddlywiki, tiddlywiki-plugin, tiddlywiki5, tidgi, zettelkasten. Language: HTML."
+ },
+ {
+  "id": "gh_1280217976",
+  "name": "quantjourney-bt",
+  "summary": "QuantJourney Backtester",
+  "problem": "QuantJourney Backtester",
+  "customer": "",
+  "niche_tags": [
+   "data"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/QuantJourneyOrg/quantjourney-bt",
+  "published_at": "2026-06-25",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "quantjourney-bt. QuantJourney Backtester Topics: asset-management, backtest-engine, backtester, backtester-python, backtesting, backtesting-tools, data-analytics, data-visualization, financial-analysis, optuna, portfolio-analysis, portfolio-analytics, portfolio-backtest, portfolio-backtesting, quantitative-finance, stock-market, stocks, strategies, walk-forward, walk-forward-backtest. Language: Python."
+ },
+ {
+  "id": "gh_834628174",
+  "name": "convex-saas",
+  "summary": "A production-ready Convex Stack for your next SaaS application with Convex Auth, Stripe, TanStack, Resend, Tailwindcss, and shadcn.",
+  "problem": "A production-ready Convex Stack for your next SaaS application with Convex Auth, Stripe, TanStack, Resend, Tailwindcss, and shadcn.",
+  "customer": "",
+  "niche_tags": [
+   "data"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/convex/convex-saas",
+  "published_at": "2024-07-27",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "convex-saas. A production-ready Convex Stack for your next SaaS application with Convex Auth, Stripe, TanStack, Resend, Tailwindcss, and shadcn. Topics: baas, backend, database, saas, saas-boilerplate, starter-kit, starter-template, startup. Language: TypeScript."
+ },
+ {
+  "id": "devto_5195674",
+  "name": "BERT in Plain English: Why Reading Both Directions Changed NLP",
+  "summary": "BERT (Bidirectional Encoder Representations from Transformers) is a language model from Google that...",
+  "problem": "BERT (Bidirectional Encoder Representations from Transformers) is a language model from Google that...",
+  "customer": "",
+  "niche_tags": [
+   "education",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/aheadmintofficial/bert-in-plain-english-why-reading-both-directions-changed-nlp-4pmm",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "BERT in Plain English: Why Reading Both Directions Changed NLP. BERT (Bidirectional Encoder Representations from Transformers) is a language model from Google that... Tags: nlp, machinelearning, ai, beginners."
+ },
+ {
+  "id": "devto_5172559",
+  "name": "Carbon dioxide turns lime water milky, then clear: the stoichiometry in JavaScript",
+  "summary": "A classic qualitative test hides a quantitative story: pass CO2 into lime water and it turns milky,...",
+  "problem": "A classic qualitative test hides a quantitative story: pass CO2 into lime water and it turns milky,...",
+  "customer": "",
+  "niche_tags": [
+   "climate"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/surendrasinghkamboj/carbon-dioxide-turns-lime-water-milky-then-clear-the-stoichiometry-in-javascript-c19",
+  "published_at": "2026-12-03",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Carbon dioxide turns lime water milky, then clear: the stoichiometry in JavaScript. A classic qualitative test hides a quantitative story: pass CO2 into lime water and it turns milky,... Tags: physics, javascript, webdev, education."
+ },
+ {
+  "id": "gh_1478296226",
+  "name": "dropit-filer",
+  "summary": "Dropit Filer: Automated Rule-Based File Organization for Windows 10/11",
+  "problem": "Dropit Filer: Automated Rule-Based File Organization for Windows 10/11",
+  "customer": "",
+  "niche_tags": [
+   "productivity"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/limuelrotante11212006/dropit-filer",
+  "published_at": "2026-11-30",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "dropit-filer. Dropit Filer: Automated Rule-Based File Organization for Windows 10/11 Topics: desktop-app, productivity, software, software-engineering, windows, windows-10, windows-11, windows-app. Language: HTML."
+ },
+ {
+  "id": "devto_5192827",
+  "name": "[Day 07/30] Enforcing Deterministic Token Ceilings and Multi-Provider Failover in Tool-Calling Loops",
+  "summary": "Preventing runaway overnight API bills and silent Python bool-as-int schema bugs with hard per-run token budgets, repair hints, and instant secondary model failover.",
+  "problem": "Preventing runaway overnight API bills and silent Python bool-as-int schema bugs with hard per-run token budgets, repair hints, and instant secondary model failover.",
+  "customer": "",
+  "niche_tags": [
+   "devtools",
+   "finance",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/faultlessai/day-0730-enforcing-deterministic-token-ceilings-and-multi-provider-failover-in-tool-calling-loops-4164",
+  "published_at": "2026-12-05",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "[Day 07/30] Enforcing Deterministic Token Ceilings and Multi-Provider Failover in Tool-Calling Loops. Preventing runaway overnight API bills and silent Python bool-as-int schema bugs with hard per-run token budgets, repair hints, and instant secondary model failover. Tags: python, ai, programming, opensource."
+ },
+ {
+  "id": "devto_5195253",
+  "name": "Your iPhone Photo Is Only Half the Location Leak",
+  "summary": "A two-minute review of what the file, the frame, and the post actually reveal. The photo...",
+  "problem": "A two-minute review of what the file, the frame, and the post actually reveal. The photo...",
+  "customer": "",
+  "niche_tags": [
+   "security"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/numbpill3d/your-iphone-photo-is-only-half-the-location-leak-4abk",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Your iPhone Photo Is Only Half the Location Leak. A two-minute review of what the file, the frame, and the post actually reveal. The photo... Tags: privacy, ios, security, programming."
+ },
+ {
+  "id": "gh_189973146",
+  "name": "forward",
+  "summary": "A fresh Next.js storefront theme for Shopify, powered by Weaverse.",
+  "problem": "A fresh Next.js storefront theme for Shopify, powered by Weaverse.",
+  "customer": "",
+  "niche_tags": [
+   "ecommerce"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/Weaverse/forward",
+  "published_at": "2019-06-03",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "forward. A fresh Next.js storefront theme for Shopify, powered by Weaverse. Topics: ecommerce, headless-commerce, hydrogen, nextjs, shopify, storefront, weaverse. Language: TypeScript."
+ },
+ {
+  "id": "devto_5196508",
+  "name": "The print that sells is the one the buyer can picture on their wall",
+  "summary": "A print buyer is not buying ink on paper. They are buying the feeling of that print on their own...",
+  "problem": "A print buyer is not buying ink on paper. They are buying the feeling of that print on their own...",
+  "customer": "",
+  "niche_tags": [
+   "ecommerce"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/arel-aslan/the-print-that-sells-is-the-one-the-buyer-can-picture-on-their-wall-21la",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "The print that sells is the one the buyer can picture on their wall. A print buyer is not buying ink on paper. They are buying the feeling of that print on their own... Tags: art, marketplace, startup, ecommerce."
+ },
+ {
+  "id": "gh_1413231194",
+  "name": "feexpay-docs-mcp",
+  "summary": "Unofficial MCP server giving AI assistants complete, daily-synced access to the FeexPay payment API docs (Mobile Money payin/payout, cards, SDKs, webhooks) in English & French.",
+  "problem": "Unofficial MCP server giving AI assistants complete, daily-synced access to the FeexPay payment API docs (Mobile Money payin/payout, cards, SDKs, webhooks) in English & French.",
+  "customer": "",
+  "niche_tags": [
+   "devtools",
+   "finance",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/misterkante/feexpay-docs-mcp",
+  "published_at": "2026-10-10",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "feexpay-docs-mcp. Unofficial MCP server giving AI assistants complete, daily-synced access to the FeexPay payment API docs (Mobile Money payin/payout, cards, SDKs, webhooks) in English & French. Topics: africa, ai-tools, benin, claude, cursor, documentation, feexpay, fintech, llm, mcp, mcp-server, mobile-money, model-context-protocol, payment-gateway, payments, west-africa. Language: JavaScript."
+ },
+ {
+  "id": "gh_1463228461",
+  "name": "battlefield-1-talvana",
+  "summary": "Live match intel for Battlefield 1, surfacing real-time stats exactly when you need them.",
+  "problem": "Live match intel for Battlefield 1, surfacing real-time stats exactly when you need them.",
+  "customer": "",
+  "niche_tags": [
+   "gaming"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/awesx/battlefield-1-talvana",
+  "published_at": "2026-11-18",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "battlefield-1-talvana. Live match intel for Battlefield 1, surfacing real-time stats exactly when you need them. Topics: competitive-gaming, esp, esports, first-person-shooter, game, game-data, game-overlay, game-statistics, game-utilities, games, gaming, inventory-management, multiplayer, overlay, player-tracker, radar, shooter, steam, tactical-shooter, video-games. Language: HTML."
+ },
+ {
+  "id": "devto_5195655",
+  "name": "Franck-Hertz experiment: why mercury's energy dips match a real 253 nm spectral line",
+  "summary": "The Franck-Hertz current-vs-voltage curve rises then drops sharply at almost evenly-spaced voltages....",
+  "problem": "The Franck-Hertz current-vs-voltage curve rises then drops sharply at almost evenly-spaced voltages....",
+  "customer": "",
+  "niche_tags": [
+   "climate"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/surendrasinghkamboj/franck-hertz-experiment-why-mercurys-energy-dips-match-a-real-253-nm-spectral-line-fon",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Franck-Hertz experiment: why mercury's energy dips match a real 253 nm spectral line. The Franck-Hertz current-vs-voltage curve rises then drops sharply at almost evenly-spaced voltages.... Tags: physics, javascript, webdev, education."
+ },
+ {
+  "id": "gh_184562999",
+  "name": "scripts",
+  "summary": "Open Source Public Scripts for Simple Analytics",
+  "problem": "Open Source Public Scripts for Simple Analytics",
+  "customer": "",
+  "niche_tags": [
+   "security",
+   "data"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/simpleanalytics/scripts",
+  "published_at": "2019-05-02",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "scripts. Open Source Public Scripts for Simple Analytics Topics: analytics, analytics-tracking, analyticsjs, google-analytics, no-cookies, privacy, privacy-tools. Language: JavaScript."
+ },
+ {
+  "id": "devto_5195489",
+  "name": "The Annoying Piecewise Math Behind Payment Fees (and Migrating Off Lemon Squeezy Before March 2027) published: true",
+  "summary": "If you build SaaS or sell digital products, you probably think payment fee math is one line of...",
+  "problem": "If you build SaaS or sell digital products, you probably think payment fee math is one line of...",
+  "customer": "",
+  "niche_tags": [
+   "finance"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/muhammad_junaid_dev/the-annoying-piecewise-math-behind-payment-fees-and-migrating-off-lemon-squeezy-before-march-2378",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "The Annoying Piecewise Math Behind Payment Fees (and Migrating Off Lemon Squeezy Before March 2027) published: true. If you build SaaS or sell digital products, you probably think payment fee math is one line of... Tags: webdev, typescript, saas, indiehackers."
+ },
+ {
+  "id": "gh_1282804165",
+  "name": "peptide-pitstop",
+  "summary": "Free, open-source, self-hosted peptide tracker. Single Docker container, installable PWA (offline, dark/light). Reconstitution & draw-volume calculator, dose logging, titration stacks/protocols, blood",
+  "problem": "Free, open-source, self-hosted peptide tracker. Single Docker container, installable PWA (offline, dark/light). Reconstitution & draw-volume calculator, dose logging, titration stacks/protocols, bloodwork trends, plasma-level modelling, adherence heatmap. AES-256-GCM encrypted, zero telemetry, CSV/PDF export. No account, no cloud.",
+  "customer": "",
+  "niche_tags": [
+   "health",
+   "security"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/kavo91/peptide-pitstop",
+  "published_at": "2026-06-28",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "peptide-pitstop. Free, open-source, self-hosted peptide tracker. Single Docker container, installable PWA (offline, dark/light). Reconstitution & draw-volume calculator, dose logging, titration stacks/protocols, bloodwork trends, plasma-level modelling, adherence heatmap. AES-256-GCM encrypted, zero telemetry, CSV/PDF export. No account, no cloud. Topics: biohacking, docker, dose-tracker, encryption, garmin, glp-1, health, home-assistant, nextjs, offline-first, open-source, peptide-tracker, peptides, privacy, pwa, quantified-self, reconstitution-calculator, self-hosted, selfhosted, typescript. Language: TypeScript."
+ },
+ {
+  "id": "gh_189204570",
+  "name": "quadplay",
+  "summary": "The quadplay\u271c fantasy console",
+  "problem": "The quadplay\u271c fantasy console",
+  "customer": "",
+  "niche_tags": [
+   "gaming"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/factory797/quadplay",
+  "published_at": "2019-05-29",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "quadplay. The quadplay\u271c fantasy console Topics: 2d-game-engine, browser, emulator, fantasy-console, font, fonts, game, game-development, game-engine, games, ide, jetson-nano, linux, macos, pico8, quadplay, raspberrypi, retro, sprite, windows. Language: JavaScript."
+ },
+ {
+  "id": "devto_5182125",
+  "name": "Do you need a design system? A guide for small teams",
+  "summary": "Quick answer: A small team does not need a full enterprise design system like Storybook or complex...",
+  "problem": "Quick answer: A small team does not need a full enterprise design system like Storybook or complex...",
+  "customer": "",
+  "niche_tags": [
+   "design"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/sagarbharvadiya1/do-you-need-a-design-system-a-guide-for-small-teams-36np",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Do you need a design system? A guide for small teams. Quick answer: A small team does not need a full enterprise design system like Storybook or complex... Tags: webdev, nextjs, react, tailwindcss."
+ },
+ {
+  "id": "gh_1185016972",
+  "name": "eCommerce-Skills",
+  "summary": "E-commerce skills for AI agents \u2014 product research, marketing automation, supply chain optimization, and business analytics for online sellers across Amazon, Shopify, Etsy, TikTok Shop, and all platfo",
+  "problem": "E-commerce skills for AI agents \u2014 product research, marketing automation, supply chain optimization, and business analytics for online sellers across Amazon, Shopify, Etsy, TikTok Shop, and all platforms.",
+  "customer": "",
+  "niche_tags": [
+   "ai",
+   "ecommerce",
+   "data"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/nexscope-ai/eCommerce-Skills",
+  "published_at": "2026-03-18",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "eCommerce-Skills. E-commerce skills for AI agents \u2014 product research, marketing automation, supply chain optimization, and business analytics for online sellers across Amazon, Shopify, Etsy, TikTok Shop, and all platforms. Topics: agent-skills, ai, ai-agent-skills, ai-agents, amazon-seller-tools, claude-code-skills, claude-skills, ecommerce, openclaw-skills, shopify-tools, tiktok-shop-automation. Language: Python."
+ },
+ {
+  "id": "gh_1209391213",
+  "name": "mybibli",
+  "summary": "Self-hosted catalog for your home library \u2014 barcode-first (books, comics/BD, audio, films), shelves and loans, an AI agent that proposes and never writes. Runs on your NAS. FR/EN/DE/IT. Rust + HTMX, A",
+  "problem": "Self-hosted catalog for your home library \u2014 barcode-first (books, comics/BD, audio, films), shelves and loans, an AI agent that proposes and never writes. Runs on your NAS. FR/EN/DE/IT. Rust + HTMX, AGPL.",
+  "customer": "",
+  "niche_tags": [
+   "accessibility",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/guycorbaz/mybibli",
+  "published_at": "2026-04-13",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "mybibli. Self-hosted catalog for your home library \u2014 barcode-first (books, comics/BD, audio, films), shelves and loans, an AI agent that proposes and never writes. Runs on your NAS. FR/EN/DE/IT. Rust + HTMX, AGPL. Topics: accessibility, agpl, axum, barcode-scanner, books, cataloging, comics, docker, foss, homelab, htmx, isbn, library, library-management, mariadb, nas, rust, selfhosted, tailwindcss, wcag. Language: Rust."
+ },
+ {
+  "id": "gh_1225800500",
+  "name": "awesome-saas-directories",
+  "summary": "A curated, community-driven list of the best places to launch your SaaS, get early users, and build SEO backlinks.",
+  "problem": "A curated, community-driven list of the best places to launch your SaaS, get early users, and build SEO backlinks.",
+  "customer": "",
+  "niche_tags": [
+   "social"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/theshubh77/awesome-saas-directories",
+  "published_at": "2026-04-30",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "awesome-saas-directories. A curated, community-driven list of the best places to launch your SaaS, get early users, and build SEO backlinks. Topics: awesome-list, backlinks, build-in-public, directory, founders, growth-hacking, indie-hackers, launch, list, saas, seo, startup. Language: Python."
+ },
+ {
+  "id": "devto_5184517",
+  "name": "Edtech Product Launch Tactics That Hold Up in 2026",
+  "summary": "Whilst most product launch guidance encourages one \u2018launch\u2019 point (for example, a launch...",
+  "problem": "Whilst most product launch guidance encourages one \u2018launch\u2019 point (for example, a launch...",
+  "customer": "",
+  "niche_tags": [
+   "general"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/eshblogss/edtech-product-launch-tactics-that-hold-up-in-2026-4gfk",
+  "published_at": "2026-12-04",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Edtech Product Launch Tactics That Hold Up in 2026. Whilst most product launch guidance encourages one \u2018launch\u2019 point (for example, a launch... Tags: education, marketing, product, startup."
+ },
+ {
+  "id": "gh_1324430401",
+  "name": "RoCourse",
+  "summary": "RoCourse \u2014 a FREE interactive course for learning Luau and Roblox development, from zero to your first game. No paywall, no sign-up. Open source.",
+  "problem": "RoCourse \u2014 a FREE interactive course for learning Luau and Roblox development, from zero to your first game. No paywall, no sign-up. Open source.",
+  "customer": "",
+  "niche_tags": [
+   "education",
+   "gaming"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/hulkingburst/RoCourse",
+  "published_at": "2026-08-05",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "RoCourse. RoCourse \u2014 a FREE interactive course for learning Luau and Roblox development, from zero to your first game. No paywall, no sign-up. Open source. Topics: education, free-course, lua, luau, roblox. Language: TypeScript."
+ },
+ {
+  "id": "gh_1098929201",
+  "name": "astro-webvitals",
+  "summary": "Track Core Web Vitals & accessibility issues in your Astro site - lightweight, privacy-first, production-ready",
+  "problem": "Track Core Web Vitals & accessibility issues in your Astro site - lightweight, privacy-first, production-ready",
+  "customer": "",
+  "niche_tags": [
+   "accessibility",
+   "security"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/casoon/astro-webvitals",
+  "published_at": "2025-11-18",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "astro-webvitals. Track Core Web Vitals & accessibility issues in your Astro site - lightweight, privacy-first, production-ready Topics: accessibility, astro, astro-integration, core-web-vitals, performance, privacy, typescript, web-vitals. Language: TypeScript."
+ },
+ {
+  "id": "devto_5194162",
+  "name": "A nextjs-mf alternative for the Next.js App Router",
+  "summary": "Imagine a SaaS dashboard with a usage panel that another team owns. Today it runs in a Pages Router...",
+  "problem": "Imagine a SaaS dashboard with a usage panel that another team owns. Today it runs in a Pages Router...",
+  "customer": "",
+  "niche_tags": [
+   "data"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/thk101/a-nextjs-mf-alternative-for-the-nextjs-app-router-bp5",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "A nextjs-mf alternative for the Next.js App Router. Imagine a SaaS dashboard with a usage panel that another team owns. Today it runs in a Pages Router... Tags: nextjs, react, webdev, opensource."
+ },
+ {
+  "id": "devto_5149149",
+  "name": "AI Testing Tools for CI/CD: Which Kind Fits Your Stack",
+  "summary": "Search for AI testing tools and you'll find dozens of products that all claim to write, run and fix...",
+  "problem": "Search for AI testing tools and you'll find dozens of products that all claim to write, run and fix...",
+  "customer": "",
+  "niche_tags": [
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/marxjenes/ai-testing-tools-for-cicd-which-kind-fits-your-stack-57cb",
+  "published_at": "2026-11-30",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "AI Testing Tools for CI/CD: Which Kind Fits Your Stack. Search for AI testing tools and you'll find dozens of products that all claim to write, run and fix... Tags: cicd, ai, tooling, webdev."
+ },
+ {
+  "id": "devto_5137601",
+  "name": "Practical Tips for Can Wrap Ratios, Saved Camera Views, and Why a Render Is Not a Printer File",
+  "summary": "I keep a short checklist next to the editor when I mock up a canned drink, because the mistakes...",
+  "problem": "I keep a short checklist next to the editor when I mock up a canned drink, because the mistakes...",
+  "customer": "",
+  "niche_tags": [
+   "design"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/derek_fowler_tech/practical-tips-for-can-wrap-ratios-saved-camera-views-and-why-a-render-is-not-a-printer-file-4p0p",
+  "published_at": "2026-11-28",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Practical Tips for Can Wrap Ratios, Saved Camera Views, and Why a Render Is Not a Printer File. I keep a short checklist next to the editor when I mock up a canned drink, because the mistakes... Tags: tooling, design."
+ },
+ {
+  "id": "gh_1453138327",
+  "name": "utomik-desktop-client",
+  "summary": "Utomik: Windows game distribution platform with 800+ SEGA and Disney titles",
+  "problem": "Utomik: Windows game distribution platform with 800+ SEGA and Disney titles",
+  "customer": "",
+  "niche_tags": [
+   "gaming"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/LazyHero69/utomik-desktop-client",
+  "published_at": "2026-11-10",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "utomik-desktop-client. Utomik: Windows game distribution platform with 800+ SEGA and Disney titles Topics: 14-day-trial, game-distribution-platforms, games, multimedia-streaming-platforms, software, tools, trial-version, utomik-installer. Language: HTML."
+ },
+ {
+  "id": "gh_1277957002",
+  "name": "job-radar",
+  "summary": "27\u5c4a\u62db\u8058\u4fe1\u606f\u53f0\uff1a\u81ea\u52a8\u540c\u6b65\u5b98\u7f51/\u56fd\u8058/\u592e\u56fd\u4f01/\u9ad8\u6821/\u725b\u5ba2\u7ebf\u7d22\uff0c\u805a\u7126\u4ea7\u54c1\u3001AI\u4ea7\u54c1\u3001\u7b56\u7565\u3001\u6570\u636e\u4e0e\u7b97\u6cd5\u5c97\u4f4d\uff0c\u5e76\u901a\u8fc7 GitHub Actions \u63a8\u9001\u6bcf\u65e5\u65b0\u589e\u673a\u4f1a\u3002",
+  "problem": "27\u5c4a\u62db\u8058\u4fe1\u606f\u53f0\uff1a\u81ea\u52a8\u540c\u6b65\u5b98\u7f51/\u56fd\u8058/\u592e\u56fd\u4f01/\u9ad8\u6821/\u725b\u5ba2\u7ebf\u7d22\uff0c\u805a\u7126\u4ea7\u54c1\u3001AI\u4ea7\u54c1\u3001\u7b56\u7565\u3001\u6570\u636e\u4e0e\u7b97\u6cd5\u5c97\u4f4d\uff0c\u5e76\u901a\u8fc7 GitHub Actions \u63a8\u9001\u6bcf\u65e5\u65b0\u589e\u673a\u4f1a\u3002",
+  "customer": "",
+  "niche_tags": [
+   "general"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/Jasmine-Liu-min/job-radar",
+  "published_at": "2026-06-23",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "job-radar. 27\u5c4a\u62db\u8058\u4fe1\u606f\u53f0\uff1a\u81ea\u52a8\u540c\u6b65\u5b98\u7f51/\u56fd\u8058/\u592e\u56fd\u4f01/\u9ad8\u6821/\u725b\u5ba2\u7ebf\u7d22\uff0c\u805a\u7126\u4ea7\u54c1\u3001AI\u4ea7\u54c1\u3001\u7b56\u7565\u3001\u6570\u636e\u4e0e\u7b97\u6cd5\u5c97\u4f4d\uff0c\u5e76\u901a\u8fc7 GitHub Actions \u63a8\u9001\u6bcf\u65e5\u65b0\u589e\u673a\u4f1a\u3002 Topics: automation, github-actions, job-search, recruitment. Language: HTML."
+ },
+ {
+  "id": "gh_1305304517",
+  "name": "RideControl",
+  "summary": "Bike trainer control and ride tracking",
+  "problem": "Bike trainer control and ride tracking",
+  "customer": "",
+  "niche_tags": [
+   "devtools",
+   "health",
+   "climate"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/RideControlOrg/RideControl",
+  "published_at": "2026-07-19",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "RideControl. Bike trainer control and ride tracking Topics: bluetooth-low-energy, cycling, fitness-app, fitness-tracking, health, strava, training, wahoo, wahoo-kickr, workouts, zwift. Language: TypeScript."
+ },
+ {
+  "id": "gh_980212695",
+  "name": "react-native-checkbox",
+  "summary": "A papery checkbox for react native",
+  "problem": "A papery checkbox for react native",
+  "customer": "",
+  "niche_tags": [
+   "accessibility",
+   "design"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/JairajJangle/react-native-checkbox",
+  "published_at": "2025-05-08",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "react-native-checkbox. A papery checkbox for react native Topics: accessibility, android, animated-checkbox, animation, checkbox, cross-platform, expo, ios, material-design, react-native, react-native-component, react-native-paper, react-native-ui, typescript, ui-component, web. Language: TypeScript."
+ },
+ {
+  "id": "gh_543582339",
+  "name": "CandyCrunch",
+  "summary": "Predicting glycan structure from LC-MS/MS data",
+  "problem": "Predicting glycan structure from LC-MS/MS data",
+  "customer": "",
+  "niche_tags": [
+   "education"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/BojarLab/CandyCrunch",
+  "published_at": "2022-09-30",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "CandyCrunch. Predicting glycan structure from LC-MS/MS data Topics: bioinformatics, glycans, machine-learning, mass-spectrometry, python. Language: Python."
+ },
+ {
+  "id": "devto_5195946",
+  "name": "How to Avoid Surprise Firebase Bills: Budgets and Usage Checks",
+  "summary": "Most Firebase bills are small. A few are not, and the story is always similar: a bug, a runaway loop...",
+  "problem": "Most Firebase bills are small. A few are not, and the story is always similar: a bug, a runaway loop...",
+  "customer": "",
+  "niche_tags": [
+   "finance"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/selvi_8c5a58ec9c0f1eacac3/how-to-avoid-surprise-firebase-bills-budgets-and-usage-checks-d6a",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "How to Avoid Surprise Firebase Bills: Budgets and Usage Checks. Most Firebase bills are small. A few are not, and the story is always similar: a bug, a runaway loop... Tags: firebase, android, webdev, beginners."
+ },
+ {
+  "id": "gh_866520943",
+  "name": "bridge-godot",
+  "summary": "One SDK for cross-platform publishing HTML5 games",
+  "problem": "One SDK for cross-platform publishing HTML5 games",
+  "customer": "",
+  "niche_tags": [
+   "gaming"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/Playgama/bridge-godot",
+  "published_at": "2024-10-02",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "bridge-godot. One SDK for cross-platform publishing HTML5 games Topics: ads, game-sdk, gamedev, games, godot, godot-engine, html5, html5-games, instant-games, playgama. Language: GDScript."
+ },
+ {
+  "id": "gh_1287437346",
+  "name": "a-comm-evidence-protocol",
+  "summary": "A-Comm Evidence Protocol (AEP) \u2014 the open, Apache-2.0 evidence standard for agentic commerce: a tamper-evident hash chain of transaction artifacts with dispute-grade export. Draft v1.0.3-rc.2 open for",
+  "problem": "A-Comm Evidence Protocol (AEP) \u2014 the open, Apache-2.0 evidence standard for agentic commerce: a tamper-evident hash chain of transaction artifacts with dispute-grade export. Draft v1.0.3-rc.2 open for ecosystem comment.",
+  "customer": "",
+  "niche_tags": [
+   "finance"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/A-Comm-Tech/a-comm-evidence-protocol",
+  "published_at": "2026-07-02",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "a-comm-evidence-protocol. A-Comm Evidence Protocol (AEP) \u2014 the open, Apache-2.0 evidence standard for agentic commerce: a tamper-evident hash chain of transaction artifacts with dispute-grade export. Draft v1.0.3-rc.2 open for ecosystem comment. Topics: agentic-commerce, chargebacks, dispute-resolution, evidence, fintech, open-standard, payments, specification. Language: HTML."
+ },
+ {
+  "id": "gh_27482073",
+  "name": "sjPlot",
+  "summary": "sjPlot - Data Visualization for Statistics in Social Science",
+  "problem": "sjPlot - Data Visualization for Statistics in Social Science",
+  "customer": "",
+  "niche_tags": [
+   "social"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/strengejacke/sjPlot",
+  "published_at": "2014-12-03",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "sjPlot. sjPlot - Data Visualization for Statistics in Social Science Topics: data-visualization, plotting, r, social-sciences, statistics. Language: R."
+ },
+ {
+  "id": "gh_4869294",
+  "name": "radare2",
+  "summary": "UNIX-like reverse engineering framework and command-line toolset",
+  "problem": "UNIX-like reverse engineering framework and command-line toolset",
+  "customer": "",
+  "niche_tags": [
+   "security"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/radareorg/radare2",
+  "published_at": "2012-07-03",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "radare2. UNIX-like reverse engineering framework and command-line toolset Topics: binary-analysis, c, commandline, disassembler, forensics, hacktoberfest, malware-analysis, radare2, reverse-engineering, security. Language: C."
+ },
+ {
+  "id": "gh_1344686934",
+  "name": "HA-Apps",
+  "summary": "Home Assistant app repository \u2013 Zeitarchiv: compact long-term archive (Parquet) with time-comparison dashboards, energy & weather reports and CSV export.",
+  "problem": "Home Assistant app repository \u2013 Zeitarchiv: compact long-term archive (Parquet) with time-comparison dashboards, energy & weather reports and CSV export.",
+  "customer": "",
+  "niche_tags": [
+   "climate",
+   "data"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/bertel2020/HA-Apps",
+  "published_at": "2026-08-24",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "HA-Apps. Home Assistant app repository \u2013 Zeitarchiv: compact long-term archive (Parquet) with time-comparison dashboards, energy & weather reports and CSV export. Topics: csv-export, dashboard, data-archive, data-visualization, energy-monitoring, grafana-alternative, home-assistant, home-assistant-addon, home-assistant-app, home-automation, homeassistant, influxdb, long-term-statistics, parquet, smart-home, statistics, symcon, time-series, weather, zeitarchiv. Language: Python."
+ },
+ {
+  "id": "gh_155712190",
+  "name": "the-turing-way",
+  "summary": "Book repository for The Turing Way: a how to guide for reproducible, ethical and collaborative data science",
+  "problem": "Book repository for The Turing Way: a how to guide for reproducible, ethical and collaborative data science",
+  "customer": "",
+  "niche_tags": [
+   "social"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/the-turing-way/the-turing-way",
+  "published_at": "2018-11-01",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "the-turing-way. Book repository for The Turing Way: a how to guide for reproducible, ethical and collaborative data science Topics: community, data-science, education. Language: TeX."
+ },
+ {
+  "id": "gh_1266799249",
+  "name": "hermes-health-apollo",
+  "summary": "Hermes Health Apollo: local-first wearable, calendar, and daily-context intelligence for Hermes Agent",
+  "problem": "Hermes Health Apollo: local-first wearable, calendar, and daily-context intelligence for Hermes Agent",
+  "customer": "",
+  "niche_tags": [
+   "health",
+   "productivity"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/Infinite-Labs-AI/hermes-health-apollo",
+  "published_at": "2026-06-12",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "hermes-health-apollo. Hermes Health Apollo: local-first wearable, calendar, and daily-context intelligence for Hermes Agent Topics: google-calendar, health, hermes, hermes-agent, local-first, oura, python, wearable-data. Language: Python."
+ },
+ {
+  "id": "gh_1214584890",
+  "name": "lyftr",
+  "summary": "Self-hosted fitness tracker. Log workouts, track nutrition, and monitor progress. Docker deployment, mobile-friendly.",
+  "problem": "Self-hosted fitness tracker. Log workouts, track nutrition, and monitor progress. Docker deployment, mobile-friendly.",
+  "customer": "",
+  "niche_tags": [
+   "health"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/Cawlumm/lyftr",
+  "published_at": "2026-04-18",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "lyftr. Self-hosted fitness tracker. Log workouts, track nutrition, and monitor progress. Docker deployment, mobile-friendly. Topics: docker, fitness, go, gym, health, react, self-hosted, sqlite, strength-training, workout-tracker. Language: TypeScript."
+ },
+ {
+  "id": "gh_545496125",
+  "name": "wexcommerce",
+  "summary": "Single-Vendor Marketplace",
+  "problem": "Single-Vendor Marketplace",
+  "customer": "",
+  "niche_tags": [
+   "ecommerce"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/aelassas/wexcommerce",
+  "published_at": "2022-10-04",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "wexcommerce. Single-Vendor Marketplace Topics: commerce, ecommerce, marketplace, mongodb, nextjs, paypal, react, single-vendor, storefront, stripe, wexcommerce. Language: TypeScript."
+ },
+ {
+  "id": "devto_5197723",
+  "name": "Slicing Irregular Sprite Sheets in the Browser: Iterative BFS Alpha Islands, GPU POT Audits & Godot 4 Exports",
+  "summary": "A sprite sheet that looks tiny on disk can quietly consume four times the GPU memory you budgeted. A...",
+  "problem": "A sprite sheet that looks tiny on disk can quietly consume four times the GPU memory you budgeted. A...",
+  "customer": "",
+  "niche_tags": [
+   "finance"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/apps66/slicing-irregular-sprite-sheets-in-the-browser-iterative-bfs-alpha-islands-gpu-pot-audits-godot-3j81",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Slicing Irregular Sprite Sheets in the Browser: Iterative BFS Alpha Islands, GPU POT Audits & Godot 4 Exports. A sprite sheet that looks tiny on disk can quietly consume four times the GPU memory you budgeted. A... Tags: gamedev, javascript, godot, opensource."
+ },
+ {
+  "id": "gh_608766656",
+  "name": "FoodExpirationDates",
+  "summary": "\ud83d\udcf1 Android app to track food expiration dates \ud83e\udd66\ud83e\udd5b\ud83c\udf4e. Built with Jetpack Compose \ud83e\udde9, MVVM \ud83d\udee0\ufe0f, Room \ud83d\uddc4\ufe0f, and Material You \ud83c\udfa8.",
+  "problem": "\ud83d\udcf1 Android app to track food expiration dates \ud83e\udd66\ud83e\udd5b\ud83c\udf4e. Built with Jetpack Compose \ud83e\udde9, MVVM \ud83d\udee0\ufe0f, Room \ud83d\uddc4\ufe0f, and Material You \ud83c\udfa8.",
+  "customer": "",
+  "niche_tags": [
+   "design"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/lorenzovngl/FoodExpirationDates",
+  "published_at": "2023-03-02",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "FoodExpirationDates. \ud83d\udcf1 Android app to track food expiration dates \ud83e\udd66\ud83e\udd5b\ud83c\udf4e. Built with Jetpack Compose \ud83e\udde9, MVVM \ud83d\udee0\ufe0f, Room \ud83d\uddc4\ufe0f, and Material You \ud83c\udfa8. Topics: android, android-app, android-room, app, dagger-hilt, expiration-date, expiration-monitoring, expiry, expiry-dates, food, food-tracker, google-play, hacktoberfest, jetpack-compose, kotlin, kotlin-android, material-design, mobile-app. Language: Kotlin."
+ },
+ {
+  "id": "gh_1176001779",
+  "name": "superzent",
+  "summary": "Superzent - an agent-first workspace built on Zed",
+  "problem": "Superzent - an agent-first workspace built on Zed",
+  "customer": "",
+  "niche_tags": [
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/currybab/superzent",
+  "published_at": "2026-03-08",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "superzent. Superzent - an agent-first workspace built on Zed Topics: ai-agents, claude-code, codex, developer-tools, git-worktree, native-app, parallel-agents, superset, terminal, zed. Language: Rust."
+ },
+ {
+  "id": "devto_5194421",
+  "name": "FlapJax Q113 audit: treasury FLAPJAX outflows of 11-23 COT, grouped by first BNB funder",
+  "summary": "FlapJax Q113 audit: treasury FLAPJAX outflows of 11-23 COT, grouped by first BNB...",
+  "problem": "FlapJax Q113 audit: treasury FLAPJAX outflows of 11-23 COT, grouped by first BNB...",
+  "customer": "",
+  "niche_tags": [
+   "security"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/alkeke45cpu/flapjax-q113-audit-treasury-flapjax-outflows-of-11-23-cot-grouped-by-first-bnb-funder-41nf",
+  "published_at": "2026-12-05",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "FlapJax Q113 audit: treasury FLAPJAX outflows of 11-23 COT, grouped by first BNB funder. FlapJax Q113 audit: treasury FLAPJAX outflows of 11-23 COT, grouped by first BNB... Tags: blockchain, crypto, security, web3."
+ },
+ {
+  "id": "gh_1278668528",
+  "name": "hermes-browser-extension",
+  "summary": "Browser-native side panel for Hermes Agent \u2014 connect web context to your local Hermes runtime.",
+  "problem": "Browser-native side panel for Hermes Agent \u2014 connect web context to your local Hermes runtime.",
+  "customer": "",
+  "niche_tags": [
+   "ai"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/abundantbeing/hermes-browser-extension",
+  "published_at": "2026-06-24",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "hermes-browser-extension. Browser-native side panel for Hermes Agent \u2014 connect web context to your local Hermes runtime. Topics: ai-agent, browser-extension, chrome-extension, edge-extension, hermes-agent, local-first, nous-research, sidepanel. Language: JavaScript."
+ },
+ {
+  "id": "devto_5130039",
+  "name": "From Code Review to Agent Fleets: The New Playbook for Managing AI-Assisted Development",
+  "summary": "A technical playbook for governing fleets of autonomous AI coding agents: architecture, review tiers, guardrails, metrics, and production best practices.",
+  "problem": "A technical playbook for governing fleets of autonomous AI coding agents: architecture, review tiers, guardrails, metrics, and production best practices.",
+  "customer": "",
+  "niche_tags": [
+   "education",
+   "ai"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/tamizuddin/from-code-review-to-agent-fleets-the-new-playbook-for-managing-ai-assisted-development-2f39",
+  "published_at": "2026-11-27",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "From Code Review to Agent Fleets: The New Playbook for Managing AI-Assisted Development. A technical playbook for governing fleets of autonomous AI coding agents: architecture, review tiers, guardrails, metrics, and production best practices. Tags: ai, machine, learning, code."
+ },
+ {
+  "id": "gh_1150409495",
+  "name": "setup-telemetry-collection",
+  "summary": "Setup OpenTelemetry SDKs and agents for various languages, instrument tests, collect and save the telemetry, and make it available for further analytics.",
+  "problem": "Setup OpenTelemetry SDKs and agents for various languages, instrument tests, collect and save the telemetry, and make it available for further analytics.",
+  "customer": "",
+  "niche_tags": [
+   "data"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/mishmash-io/setup-telemetry-collection",
+  "published_at": "2026-02-05",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "setup-telemetry-collection. Setup OpenTelemetry SDKs and agents for various languages, instrument tests, collect and save the telemetry, and make it available for further analytics. Topics: analytics, observability, opentelemetry, test-automation, testing, testing-tools, tests. Language: JavaScript."
+ },
+ {
+  "id": "devto_5196167",
+  "name": "An Integrations Hero Where App Logos Ride a Conveyor Belt (React + Motion)",
+  "summary": "If your product connects to other apps, the integrations are often the strongest thing you can say...",
+  "problem": "If your product connects to other apps, the integrations are often the strongest thing you can say...",
+  "customer": "",
+  "niche_tags": [
+   "general"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/deliverui/an-integrations-hero-where-app-logos-ride-a-conveyor-belt-react-motion-49pp",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "An Integrations Hero Where App Logos Ride a Conveyor Belt (React + Motion). If your product connects to other apps, the integrations are often the strongest thing you can say... Tags: react, webdev, tutorial, animation."
+ },
+ {
+  "id": "gh_1157078608",
+  "name": "module-rma",
+  "summary": "Return Merchandise Authorization (RMA) for Mage-OS / Magento",
+  "problem": "Return Merchandise Authorization (RMA) for Mage-OS / Magento",
+  "customer": "",
+  "niche_tags": [
+   "ecommerce"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/mage-os/module-rma",
+  "published_at": "2026-02-13",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "module-rma. Return Merchandise Authorization (RMA) for Mage-OS / Magento Topics: adobecommerce, ecommerce, extension, mage-os, mage-os-lab, magento, magento2, returns, rma. Language: PHP."
+ },
+ {
+  "id": "devto_5188486",
+  "name": "Building full web apps and Telegram bots from my phone \u2014 anyone else coding with minimal setups?",
+  "summary": "Hey DEV community! \ud83d\udc4b I recently joined here and wanted to share a bit about how I build things\u2014and...",
+  "problem": "Hey DEV community! \ud83d\udc4b I recently joined here and wanted to share a bit about how I build things\u2014and...",
+  "customer": "",
+  "niche_tags": [
+   "social"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/magdi/building-full-web-apps-and-telegram-bots-from-my-phone-anyone-else-coding-with-minimal-setups-54i1",
+  "published_at": "2026-12-05",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "Building full web apps and Telegram bots from my phone \u2014 anyone else coding with minimal setups?. Hey DEV community! \ud83d\udc4b I recently joined here and wanted to share a bit about how I build things\u2014and... Tags: beginners, webdev, discuss, python."
+ },
+ {
+  "id": "gh_539619974",
+  "name": "OpenNutriTracker",
+  "summary": "\ud83c\udf74 OpenNutriTracker is a free and open source calorie tracker with a focus on simplicity and privacy.",
+  "problem": "\ud83c\udf74 OpenNutriTracker is a free and open source calorie tracker with a focus on simplicity and privacy.",
+  "customer": "",
+  "niche_tags": [
+   "health",
+   "security"
+  ],
+  "stage": "launched",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/simonoppowa/OpenNutriTracker",
+  "published_at": "2022-09-21",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "OpenNutriTracker. \ud83c\udf74 OpenNutriTracker is a free and open source calorie tracker with a focus on simplicity and privacy. Topics: android, barcode-scanner, calorie-counter, calories-tracker, clean-architecture, dart, diet, fitness, flutter, food-diary, foss, health, intermittent-fasting, ios, nutrition, nutrition-tracker, open-food-facts, open-source, privacy. Language: Dart."
+ },
+ {
+  "id": "devto_5133596",
+  "name": "LC oscillations in JavaScript: frequency, peak current and the energy swap",
+  "summary": "An ideal LC circuit oscillates at omega = 1 / sqrt(L C), and the total energy Q0^2 / (2C) keeps...",
+  "problem": "An ideal LC circuit oscillates at omega = 1 / sqrt(L C), and the total energy Q0^2 / (2C) keeps...",
+  "customer": "",
+  "niche_tags": [
+   "climate"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/surendrasinghkamboj/lc-oscillations-in-javascript-frequency-peak-current-and-the-energy-swap-264",
+  "published_at": "2026-11-27",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "LC oscillations in JavaScript: frequency, peak current and the energy swap. An ideal LC circuit oscillates at omega = 1 / sqrt(L C), and the total energy Q0^2 / (2C) keeps... Tags: physics, javascript, webdev, education."
+ },
+ {
+  "id": "gh_1227763628",
+  "name": "EasyQuant",
+  "summary": "\ud83d\udcca EasyQuant - Event-driven quantitative trading framework for China A-share market. Backtest strategies, analyze risk metrics, and deploy with eqlib core library.",
+  "problem": "\ud83d\udcca EasyQuant - Event-driven quantitative trading framework for China A-share market. Backtest strategies, analyze risk metrics, and deploy with eqlib core library.",
+  "customer": "",
+  "niche_tags": [
+   "general"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/AlanFokCo/EasyQuant",
+  "published_at": "2026-05-03",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "EasyQuant. \ud83d\udcca EasyQuant - Event-driven quantitative trading framework for China A-share market. Backtest strategies, analyze risk metrics, and deploy with eqlib core library. Topics: backtesting, china-a-share, fintech, open-source, quantitative-finance, trading-strategy-simulation. Language: HTML."
+ },
+ {
+  "id": "devto_5194727",
+  "name": "The Complete Guide to Text-to-Speech APIs",
+  "summary": "Why Text\u2011to\u2011Speech Is a Game\u2011Changer If you\u2019ve ever built a chatbot, a navigation app, or...",
+  "problem": "Why Text\u2011to\u2011Speech Is a Game\u2011Changer If you\u2019ve ever built a chatbot, a navigation app, or...",
+  "customer": "",
+  "niche_tags": [
+   "devtools",
+   "ai",
+   "gaming"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "devto",
+  "url": "https://dev.to/voice_developer/the-complete-guide-to-text-to-speech-apis-4600",
+  "published_at": "2026-12-06",
+  "fetched_at": "2026-12-06T12:47:57.792Z",
+  "text": "The Complete Guide to Text-to-Speech APIs. Why Text\u2011to\u2011Speech Is a Game\u2011Changer If you\u2019ve ever built a chatbot, a navigation app, or... Tags: ai, tutorial, beginners, webdev."
+ },
+ {
+  "id": "gh_1303423590",
+  "name": "logos-bancos-br",
+  "summary": "Logos e \u00edcones de bancos brasileiros, fintechs e cooperativas em PNG e SVG, por c\u00f3digo COMPE ou ISPB. Lista do Banco Central, logos do Open Finance e dos sites oficiais, atualizados toda semana. Brazi",
+  "problem": "Logos e \u00edcones de bancos brasileiros, fintechs e cooperativas em PNG e SVG, por c\u00f3digo COMPE ou ISPB. Lista do Banco Central, logos do Open Finance e dos sites oficiais, atualizados toda semana. Brazilian bank logos.",
+  "customer": "",
+  "niche_tags": [
+   "finance"
+  ],
+  "stage": "unknown",
+  "funding_usd": null,
+  "source": "github",
+  "url": "https://github.com/rzmt/logos-bancos-br",
+  "published_at": "2026-07-17",
+  "fetched_at": "2026-12-06T12:38:20.955Z",
+  "text": "logos-bancos-br. Logos e \u00edcones de bancos brasileiros, fintechs e cooperativas em PNG e SVG, por c\u00f3digo COMPE ou ISPB. Lista do Banco Central, logos do Open Finance e dos sites oficiais, atualizados toda semana. Brazilian bank logos. Topics: bacen, banco-central, bancos, bancos-brasileiros, bank-logos, banks, brand-logos, brasil, brazil, brazilian-banks, compe, dados-abertos, fintech, ispb, logos, logos-svg, open-data, open-finance, pix, svg-logos. Language: TypeScript."
+ }
+]

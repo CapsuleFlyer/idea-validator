@@ -1,0 +1,11 @@
+nohup: ignoring input
+done 10 of 26 Wrot rows: 6
+done 11 of 26 material-homepage rows: 6
+done 12 of 26 momo rows: 6
+done 13 of 26 365-daynight-vscode-theme-ext rows: 6
+done 14 of 26 mandala rows: 6
+done 15 of 26 ai-infra-engineer-solutions rows: 6
+done 16 of 26 TidGi-Mobile rows: 6
+done 17 of 26 quantjourney-bt rows: 6
+stopped: 400: {"error":{"message":"Failed to generate JSON. Please adjust your prompt. See 'failed_generation' for more details.","type":"invalid_request_error","code":"json_validate_failed","failed_generation":"{\"demand_pain\":{\"score\":1,\"confidence\":0.6,\"evidence_ids\":[\"gh_703222172#c0\"],\"reason\":\"O 
+Progress is saved; rerun later.
