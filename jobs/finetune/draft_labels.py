@@ -8,6 +8,7 @@ import sys
 import time
 
 import requests
+
 random.seed(11)
 
 KB_URL = os.getenv("KB_URL", "http://localhost:8001")
