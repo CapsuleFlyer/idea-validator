@@ -5,7 +5,7 @@ import random
 import re
 import sys
 import time
-
+import argparse
 import requests
 
 random.seed(11)
@@ -97,8 +97,71 @@ def ask(user):
             print("  bad json, retry", t + 1, flush=True); time.sleep(3)
     return None
 
+def draft_offline(cards_file, out_file, per_dimension):
+    from ftcommon import DIMENSIONS, read_jsonl, write_jsonl, rubrics
+
+    cards = read_jsonl(cards_file)
+    rubric_data = rubrics()
+    examples = []
+
+    if not cards:
+        raise ValueError("No cards found")
+
+    for dimension in DIMENSIONS:
+        rubric = rubric_data[dimension]
+        for x in range(per_dimension):
+            card = cards[x % len(cards)]
+            evidence_id = f"{card['id']}-chunk-0"
+
+            evidence = [{
+                "evidence_id": evidence_id,
+                "card_id": card["id"],
+                "quote": (card.get("text") or card.get("summary") or card["name"])[:500],
+                "source": card.get("source", "unknown"),
+                "url": card.get("url", ""),
+            }]
+
+            examples.append({
+                "example_id": f"{card['id']}-{dimension}-{x}",
+                "idea_id": card["id"],
+                "idea": {
+                    "title": card["name"],
+                    "description": (card.get("problem") or card.get("summary") or card["name"])[:4000],
+                    "source": "generated",
+                },
+                "dimension": dimension,
+                "evidence": evidence,
+                "profile": PROFILES[x % len(PROFILES)],
+                "features": {},
+                "rubric_version": rubric.id,
+                "label": {
+                    "score": 2.5,
+                    "confidence": 0.3,
+                    "evidence_ids": [evidence_id],
+                    "reason": "Offline heuristic draft; requires human review.",
+                },
+                "label_source": "offline-heuristic",
+                "checked": False,
+            })
+
+    write_jsonl(out_file, examples)
+    print(f"Generated {len(examples)} offline draft examples.")
+    return 0
+
 def main(argv=None):
     global KEY
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cards")
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--per-dimension", type=int, default=50)
+    parser.add_argument("--out")
+    args = parser.parse_args(argv)
+
+    if args.offline:
+        if not args.cards or not args.out:
+            parser.error("--offline requires --cards and --out")
+        return draft_offline(args.cards, args.out, args.per_dimension)
 
     KEY = os.getenv("LLM_API_KEY")
 
