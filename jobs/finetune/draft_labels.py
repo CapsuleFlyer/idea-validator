@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import pathlib
@@ -5,9 +6,8 @@ import random
 import re
 import sys
 import time
-import argparse
-import requests
 
+import requests
 random.seed(11)
 
 KB_URL = os.getenv("KB_URL", "http://localhost:8001")
@@ -98,8 +98,7 @@ def ask(user):
     return None
 
 def draft_offline(cards_file, out_file, per_dimension):
-    from ftcommon import DIMENSIONS, read_jsonl, write_jsonl, rubrics
-
+    from ftcommon import DIMENSIONS, read_jsonl, rubrics, write_jsonl
     cards = read_jsonl(cards_file)
     rubric_data = rubrics()
     examples = []
